@@ -1,0 +1,10 @@
+config.txt
+data/backup/
+data/*.txt
+data/*.log
+reports/*.txt
+build/
+out/
+*.class
+.DS_Store
+Thumbs.db

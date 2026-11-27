@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register — CampusCare</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/api.js" defer></script>
+  <script src="js/auth.js" defer></script>
+</head>
+<body data-auth-mode="register">
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="/" aria-label="CampusCare home">
+        <span class="brand__mark" aria-hidden="true">CC</span>
+        <span class="brand__text">
+          <strong>CampusCare</strong>
+          <small>Report. Track. Resolve.</small>
+        </span>
+      </a>
+      <span class="topbar__note">University campus issue reporting</span>
+    </div>
+  </header>
+
+  <main class="shell shell--narrow">
+    <section class="card auth-card" aria-labelledby="register-title">
+      <p class="eyebrow">Student registration</p>
+      <h1 id="register-title">Create your CampusCare account</h1>
+      <p class="hero__lead">All fields are checked by the Java backend before saving.</p>
+
+      <p class="form-notice form-notice--success" id="auth-success" role="status" hidden></p>
+      <p class="form-notice form-notice--error" id="auth-error" role="alert" aria-live="polite" hidden></p>
+
+      <form id="auth-form" novalidate>
+        <div class="field">
+          <label for="fullName">Full name</label>
+          <input id="fullName" name="fullName" type="text" autocomplete="name" required>
+        </div>
+        <div class="field">
+          <label for="email">Email address</label>
+          <input id="email" name="email" type="email" autocomplete="username" required>
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="new-password"
+                   required>
+          </div>
+          <div class="field">
+            <label for="confirmPassword">Confirm password</label>
+            <input id="confirmPassword" name="confirmPassword" type="password"
+                   autocomplete="new-password" required>
+          </div>
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label for="matricNumber">Matric number</label>
+            <input id="matricNumber" name="matricNumber" type="text" required>
+          </div>
+          <div class="field">
+            <label for="residentialCollege">Residential college</label>
+            <input id="residentialCollege" name="residentialCollege" type="text" required>
+          </div>
+        </div>
+        <button class="button button--primary button--wide" type="submit" id="auth-submit">
+          Create account
+        </button>
+      </form>
+
+      <p class="auth-card__footer">
+        Already registered? <a href="/login.html">Sign in</a>.
+      </p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="shell">CampusCare · AI-powered campus issue management</div>
+  </footer>
+</body>
+</html>

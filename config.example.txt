@@ -1,0 +1,9 @@
+# CampusCare local configuration template.
+# Copy to config.txt and fill real values locally. Never commit config.txt.
+# Leave apiKey blank to test the AI fallback path.
+apiKey=YOUR_API_KEY_HERE
+aiEndpoint=https://provider.example/v1/chat/completions
+aiModel=MODEL_NAME
+serverPort=8080
+dataDir=data
+requestTimeoutMs=10000

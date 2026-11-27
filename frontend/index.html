@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusCare — Report. Track. Resolve.</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/api.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="/" aria-label="CampusCare home">
+        <span class="brand__mark" aria-hidden="true">CC</span>
+        <span class="brand__text">
+          <strong>CampusCare</strong>
+          <small>Report. Track. Resolve.</small>
+        </span>
+      </a>
+      <span class="topbar__note">University campus issue reporting</span>
+      <nav class="topbar__nav" aria-label="Account">
+        <span id="session-name" hidden></span>
+        <a href="/login.html" id="nav-login">Sign in</a>
+        <a href="/register.html" id="nav-register">Register</a>
+        <button type="button" id="nav-logout" hidden>Sign out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="session-bar" id="session-bar" hidden>
+      <p id="session-message" role="status"></p>
+    </div>
+
+    <section class="hero" aria-labelledby="page-title">
+      <p class="eyebrow">Campus life and student services</p>
+      <h1 id="page-title">Report campus issues and track their progress</h1>
+      <p class="hero__lead">
+        CampusCare connects students, maintenance staff and administrators through one
+        Java-powered service. This page confirms that the browser GUI and the backend API
+        are running in the same application.
+      </p>
+
+      <div class="status-card" aria-live="polite" aria-busy="true" id="health-card">
+        <div class="status-card__heading">
+          <h2>Backend health</h2>
+          <span class="badge badge--warning" id="health-badge">Checking…</span>
+        </div>
+        <p class="status-card__message" id="health-message">
+          Contacting the CampusCare API…
+        </p>
+        <button class="button button--primary" type="button" id="recheck-health">
+          Recheck API
+        </button>
+      </div>
+    </section>
+
+    <section class="feature-grid" aria-label="CampusCare roles">
+      <article class="card">
+        <h2>Students</h2>
+        <p>Report an issue and follow its status from submission to resolution.</p>
+      </article>
+      <article class="card">
+        <h2>Maintenance staff</h2>
+        <p>Review assigned work, record progress and submit resolution remarks.</p>
+      </article>
+      <article class="card">
+        <h2>Administrators</h2>
+        <p>Manage users, prioritise reports, assign staff and review analytics.</p>
+      </article>
+    </section>
+
+    <p class="phase-note">
+      Phase P3 screen. Registration, sign-in and the backend authorization guard are live;
+      role dashboards and issue workflows are added in later phases.
+    </p>
+  </main>
+
+  <footer class="footer">
+    <div class="shell">CampusCare · AI-powered campus issue management</div>
+  </footer>
+</body>
+</html>

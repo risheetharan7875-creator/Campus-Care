@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in — CampusCare</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/api.js" defer></script>
+  <script src="js/auth.js" defer></script>
+</head>
+<body data-auth-mode="login">
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="/" aria-label="CampusCare home">
+        <span class="brand__mark" aria-hidden="true">CC</span>
+        <span class="brand__text">
+          <strong>CampusCare</strong>
+          <small>Report. Track. Resolve.</small>
+        </span>
+      </a>
+      <span class="topbar__note">University campus issue reporting</span>
+    </div>
+  </header>
+
+  <main class="shell shell--narrow">
+    <section class="card auth-card" aria-labelledby="login-title">
+      <p class="eyebrow">Welcome back</p>
+      <h1 id="login-title">Sign in to CampusCare</h1>
+      <p class="hero__lead">Use your campus account to report and track issues.</p>
+
+      <p class="form-notice form-notice--success" id="auth-success" role="status" hidden></p>
+      <p class="form-notice form-notice--error" id="auth-error" role="alert" aria-live="polite" hidden></p>
+
+      <form id="auth-form" novalidate>
+        <div class="field">
+          <label for="email">Email address</label>
+          <input id="email" name="email" type="email" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password"
+                 required>
+        </div>
+        <button class="button button--primary button--wide" type="submit" id="auth-submit">
+          Sign in
+        </button>
+      </form>
+
+      <p class="auth-card__footer">
+        New to CampusCare? <a href="/register.html">Create a student account</a>.
+      </p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="shell">CampusCare · AI-powered campus issue management</div>
+  </footer>
+</body>
+</html>

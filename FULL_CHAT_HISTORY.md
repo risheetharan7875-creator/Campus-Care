@@ -1,0 +1,103 @@
+# FULL_CHAT_HISTORY.md — CampusCare
+
+This file is a structured record of the project brief and the work performed in this session. It is a faithful condensation of the conversation into decisions and requirements, not a verbatim UI transcript. The original user messages remain available in the OpenCode session. Nothing in this file invents lecturer requirements, team identities, credentials or project decisions.
+
+## 1. Message 1 — User: core requirements and AI integration
+
+The user supplied the mandatory academic requirements:
+
+- Demonstrate all Java Fundamentals (Week 1) through Classes (Week 10) topics. Use at least 10 Java classes and a text menu that reads input with `Scanner`.
+- Store objects in plain Java arrays such as `Product[]`, with a separate `int` counter for each array; use loops for add/search/delete. Prohibit `ArrayList`, `LinkedList`, `HashMap` and other collections for storing objects.
+- Save all application data to `.txt` files, reload on restart, document file formats, save generated reports to file.
+- Implement menus and business rules for every user role; clear names, consistent indentation, comments; verify compile/run in NetBeans or another IDE.
+- AI: one `AIHelper` with `String ask(String prompt)`, `java.net.HttpURLConnection`, read reply as text, build/parse JSON with `String` methods (`indexOf`, `substring`), no external JSON libraries.
+- API key from `config.txt`; keep real key out of source/GitHub; provide evaluator setup instructions. ILMUCode recommended for sponsored credits; other tools allowed.
+- Fallback: throw `AIServiceException` when key/internet unavailable; catch, show clear fallback message, keep app working.
+- Save every AI reply shown to user in `ai_log.txt`; use AI output in a useful feature.
+- Optional but rubric-relevant: inheritance, polymorphism, custom exceptions, invalid input handling; `AIServiceException` fallback is mandatory for every project.
+
+## 2. Message 1 — User: documentation task
+
+The user then gave the main task: establish complete documentation and technical blueprint for CampusCare, acting as senior architect, Java backend/frontend developer, QA engineer and technical documentation specialist.
+
+Explicit instructions captured:
+
+1. Read the conversation requirements, uploaded FOP Project Report Template (Part A §§1–4), AI requirements and CampusCare description. Identify conflicts; follow stricter mandatory academic requirement; never silently remove/weaken requirements. Do not invent lecturer requirements, course topics, team identities, API credentials, external services or decisions. Unknowns → open decisions + ask user.
+2. Project identity: name `CampusCare`, full title “AI-Powered University Campus Issue Reporting and Management System”, Track 2 Campus Life & Student Services, primary SDG 11, secondary SDG 16. Students report university/residential-college maintenance issues; admins review/assign; maintenance staff manage/resolve. AI helps analysis, classification, priority, summaries, duplicates and insights.
+3. Stack: HTML5/CSS3/vanilla JS frontend; Java 17/21 backend; Java built-in `HttpServer`; Fetch communication; `HttpURLConnection` AI; `.txt` persistence; plain arrays; VS Code; OpenCode. No React/Spring/database/Firebase/MySQL/MongoDB/unnecessary frameworks. Frontend presentation only; all rules/auth/validation/AI in Java. Backend serves frontend and API in one app.
+4. Mandatory academic requirements: Java topics, ≥10 classes, GUI compulsory, arrays+counters, OOP inheritance/polymorphism/custom exceptions, file I/O and reports, AI rules, thorough testing with no untested claims.
+5. User roles and their features: Student (register, login/logout, profile, submit, own issues, search/filter, track status, updates, AI analysis, feedback), Maintenance Staff (login, assigned issues, details, accept/decline with reason, progress, actions, resolution, completed work, history), Administrator (login, user management, create staff, review all, search/filter, priority, assign, monitor, analytics, reports, AI insights/history, feedback review). Authorization enforced in Java backend.
+6. Issue management: categories Electrical, Plumbing, Facilities, Cleanliness, Infrastructure, Internet, Air Conditioning, Other; fields ID, reporter ID, title, description, category, location, date/time, priority, status, assigned staff ID, resolution remarks; statuses SUBMITTED, UNDER_REVIEW, ASSIGNED, IN_PROGRESS, RESOLVED, CLOSED, REJECTED with validated transitions.
+7. AI features: category, priority, summary, duplicates, maintenance insights, campus summaries; advisory only; admin final control; log every displayed reply; app usable without AI.
+8. Required docs: root `AGENTS.md`, `PROJECT_MASTERPLAN.md`, `REQUIREMENTS.md`, `ARCHITECTURE.md`, `DEVELOPMENT_ROADMAP.md`, `DECISIONS_AND_CONSTRAINTS.md`, `FULL_CHAT_HISTORY.md`; under `docs/`: `PRD.md`, `DESIGN_SYSTEM.md`, `SECURITY_CHECKLIST.md`, `API_SPEC.md`, `DATA_SCHEMA.md`, `TEST_PLAN.md`, `DEPLOYMENT_GUIDE.md`, `README.md`.
+9. Detailed content required per document (PRD, Architecture, AGENTS, Design System, Security, API, Data Schema, Test Plan, Deployment, README) — all captured in the created documents.
+10. Initial class list: `Main`, `User` (abstract), `Student`, `MaintenanceStaff`, `Administrator`, `CampusIssue`, `MaintenanceRecord`, `Feedback`, `IssueHistory`, `AIAnalysis`, `UserManager`, `IssueManager`, `AssignmentManager`, `FileManager`, `AIHelper`, `ReportGenerator`, `InputValidator`, `AIServiceException`. Additional classes allowed if justified; no padding.
+11. Workflow: inspect repo → read requirements → identify missing/conflicting info → propose architecture → create docs → cross-check → traceability matrix → summary + open questions → wait for approval. Documentation only; no coding.
+12. Quality standard: real four-person team docs, CampusCare-specific, every feature has purpose/role/backend responsibility/data model/API/validation/error handling/tests; documents must agree.
+13. Exact course topic names: Java Fundamentals, Flow of Structure, Array, Files Input and Output, Class, Java Methods, Inheritance and Polymorphism, Exception Handling. Mapping table columns: Topic name, Java concept demonstrated, CampusCare feature, classes/methods, planned test, evidence. No invented weekly topics; working code required.
+
+## 3. Message 2 — User: interruption recovery
+
+After an interrupted tool response, the user asked to continue from where the work left off without repeating completed content. Work continued with `DECISIONS_AND_CONSTRAINTS.md`, `PROJECT_MASTERPLAN.md`, `REQUIREMENTS.md`, `ARCHITECTURE.md`, `DEVELOPMENT_ROADMAP.md` and this file.
+
+## 4. Assistant actions performed
+
+1. **Repository inspection:** `C:\Users\Risheetharan\Campus-Care` contained only `.git` and a one-line `README.md` (`# Campus-Care`). Git branch `main`, single commit `cf69606 Initial commit`, clean working tree.
+2. **Template discovery:** Found `C:\Users\Risheetharan\Downloads\FOP_Project_Report_Template.pdf` (8 pages). Extracted text with Python `pypdf` to a temp file and read it. Key Part A content:
+   - §1 tracks table; Track 2 example “Campus Services Assistant”, AI example “Answer questions about campus services”.
+   - §2 Java backend only; frontend any tool; frontend must use Java backend for all processing.
+   - §3 GUI required; console-only not accepted.
+   - §4 no Collections Framework for object storage; plain arrays + separate counter; inheritance/polymorphism; custom exceptions; `.txt` file I/O; clear users/menus/business rules.
+   - §5 submission ZIP `GroupNo_TrackNo_ProjectName`, filled report, video.
+   - §6 video 5–7 minutes with intro, code, implementation, live demo, output files/restart, deliberate invalid input, contributions.
+   - Part B report sections: introduction, system design (class diagram/descriptions/inheritance/data files), implementation (arrays, key methods, exceptions, file I/O, frontend connection, AI), screenshots, requirements checklist, challenges, conclusion, contributions, references.
+3. **Other PDFs checked:** `Question 9 T1 FOP.pdf` was an unrelated IPO/pseudocode exercise and was excluded as a source. `AI (1).pdf` was a single image-only page; text extraction produced no content and the current model could not view the rendered image. The AI requirements from the user brief were therefore used as authoritative. If the image contains extra rules, the user should paste its text.
+4. **UI design pack found:** `stitch_campuscare_sign_in_portal.zip` in Downloads contained 15 screen HTMLs and a `civic_stature/DESIGN.md` with detailed tokens (deep green `#14543F`, off-white `#F7F9F8`, Public Sans, 4px spacing scale). It uses Tailwind CDN, which conflicts with the approved vanilla stack. Treated as a reference only; adoption is open decision D-12.
+5. **Documentation created so far (in order):**
+   - `AGENTS.md`
+   - `DECISIONS_AND_CONSTRAINTS.md`
+   - `PROJECT_MASTERPLAN.md`
+   - `REQUIREMENTS.md`
+   - `ARCHITECTURE.md`
+   - `DEVELOPMENT_ROADMAP.md`
+   - `FULL_CHAT_HISTORY.md`
+   - Remaining `docs/*` files and root `README.md` update are still in progress at the time of this record.
+
+## 5. Conflicts identified
+
+| Conflict | Resolution |
+|---|---|
+| `Scanner` text menu vs compulsory GUI | D-01: GUI primary; optional `--console` diagnostic menu; both satisfied, stricter GUI rule preserved. |
+| Template allows any frontend vs fixed vanilla stack | Follow specific brief (D-03); Stitch Tailwind HTML not adopted. |
+| Template says no `java.util.*` vs JDK utility use | Prohibit Collections Framework object stores and collection helpers; allow `String[]` buffers from `split`/`list`, `StringBuilder`, `SecureRandom`, `LocalDateTime`; use `SecureRandom` hex tokens instead of `UUID`. |
+| ILMUCode recommended vs no credentials supplied | Configurable provider/model/endpoint with placeholders; evaluator supplies key (D-06, D-07). |
+| AI PDF image-only vs brief AI rules | Use brief as authoritative; ask user if PDF has additional text. |
+
+## 6. Decisions recorded
+
+D-01 through D-21 are in `DECISIONS_AND_CONSTRAINTS.md`. Highlights: Java 17 default, no frameworks, capacities, `config.txt` + example, localhost:8080, 30-minute sessions, four priority values, PBKDF2, design-pack reference only, sessions not persisted, report naming, ten additional justified classes (28 total), pipe-delimited escaping.
+
+## 7. Open questions for the user
+
+1. Approve D-12 design-pack token usage (rebuild in vanilla CSS)?
+2. Confirm priority values `LOW/MEDIUM/HIGH/CRITICAL`?
+3. Confirm capacities, port and session/AI limits?
+4. Choose/confirm AI provider endpoint and model placeholder?
+5. Confirm sessions intentionally lost on restart?
+6. Confirm Java 17 target?
+7. Provide group number, member names/matrics and submission date for the FOP report cover (do not invent)?
+8. If `AI (1).pdf` contains additional written rules, paste its text?
+9. Choose the video platform/link format for FOP §6?
+10. Confirm that one `ai_log.txt` entry per generated reply is sufficient, rather than one per re-display?
+
+## 8. Status
+
+Documentation and audit phases are complete. The user gave blanket approval on 2026-11-27 with the recommended defaults. Phase P1 (config, one-process server, static health screen and API health endpoint) is complete and smoke-tested. Phase P2 is complete: the abstract `User` hierarchy, nine domain/runtime models, `SecurityUtil`, `InputValidator`, `FileManager`, `UserManager`, `IssueManager`, `AssignmentManager` and `SessionManager` are implemented with plain arrays plus counters. All stores are loaded in `Main` before the server binds and saved in the shutdown hook; `ApiRouter` now receives the loaded managers. Compile with `javac --release 17 -Xlint:all` is clean, and a temporary harness passed 30 checks across 19 documented test IDs, with evidence at `docs/evidence/P2_harness_output.txt`. The reassignment history bug (hard-coded `UNDER_REVIEW` `fromStatus`) was fixed so it now records the real previous status.
+
+Phase P3 is complete. `ApiRouter` now serves registration, login, logout, current user, profile read/update and the admin user list, with a role guard and documented 400/401/403/404/405/409 error envelopes. A read-only ownership slice (`/api/issues/mine`, `/api/issues/{id}`, `/api/issues/{id}/history`) proves the backend student-owner/staff-assignment/admin rules before the P4 mutation endpoints. The Scanner diagnostic menu gained sign-in, current user, own issues and sign-out actions, and the browser has working sign-in and registration screens with token storage, `ApiError` handling and 401 redirect. A 35-check HTTP verification passed with zero failures (`docs/evidence/P3_http_output.txt`), the console actions passed (`docs/evidence/P3_console_output.txt`), `node --check` is clean for the three JavaScript files, and `javac --release 17 -Xlint:all` remains clean.
+
+Phase P4 is complete. `ApiRouter` now serves the full issue lifecycle: student submission and filtered own-issue reads, owner feedback, administrator review/filter/priority/status/assignment and user create/status endpoints, and staff queue, accept, decline, progress, actions, resolve and completed-work history. The documented transition table is enforced in `InputValidator.isValidTransition` so `SUBMITTED → CLOSED` is rejected while the happy path runs through `UNDER_REVIEW`, `ASSIGNED`, `IN_PROGRESS`, `RESOLVED` to `CLOSED`. Two fixes were applied during verification: duplicate assignment now returns 409 rather than 400, and `AssignmentManager` gained `updateProgress` plus `findCompletedByStaff`; `JsonUtil` also reads unquoted flat JSON scalars so numeric and boolean bodies parse. A 50-check HTTP verification passed with zero failures (`docs/evidence/P4_http_output.txt`), including full-lifecycle restart persistence and ownership denials. The P2 harness (30/30) and P3 HTTP run (35/35) were re-run afterwards and still pass.
+
+Phase P5 is complete. `AIHelper` is the sole owner of the AI `HttpURLConnection`: it reads the key, endpoint and model from `AppConfig`, builds the request with `StringBuilder`/`JsonUtil.quote`, extracts text manually from `text`, `content`, `output` or `choices`, and throws `AIServiceException` for a blank key, bad endpoint, non-2xx status, empty body or missing text. `ApiRouter` now exposes six advisory generation endpoints plus issue-scoped and administrator AI analysis reads, with role guards, a 4000-character prompt bound and a 10-per-10-minute session limit. Success stores an `AIAnalysis` and appends an `OK` line to `ai_log.txt`; failure appends a `FALLBACK` line and returns HTTP 200 with `aiAvailable:false` while the rest of the API continues. Verification totals were 9/9 extraction checks, 25/25 blank-key fallback checks, 15/15 success checks against a **local mock provider using a placeholder key** and 7/7 provider-fault checks (unreachable endpoint, HTTP 500, empty body, no text). Evidence is in `docs/evidence/P5_*`. All P2/P3/P4 regressions were re-run and still pass. Real-provider success remains blocked until the evaluator supplies a local `config.txt` key; no real credential was created or committed.
+
+Phase P6 is complete. `ReportGenerator` now computes analytics by looping the issue array over the fixed status, category and priority whitelists and writes `issues`, `analytics` and `ai-summary` reports under `reports/` with unique D-14 names. Report listing uses `File.list()` and a sorted `String[]`, never a user-supplied path, and a traversal-style `reportType` is rejected in Java with 400. The `ai-summary` report reuses the existing `CAMPUS_SUMMARY` advisory feature through `AIHelper`, consumes the same session AI quota, labels the narrative as information only and falls back safely with one `FALLBACK` log line when no key is configured. `ApiRouter` now exposes `GET /api/admin/analytics`, `POST`/`GET /api/admin/reports` and `GET /api/admin/feedback`, all behind the administrator role guard, and `Main` passes the generator into the router. A 31-check HTTP run passed with zero failures (`docs/evidence/P6_http_output.txt`), covering exact analytics counts, all three report contents, unique repeat names, path-traversal and missing-type rejection, role/wrong-method denials, feedback review and restart retention. All P2–P5 suites were re-run and still pass. Role dashboards (P7) and packaging/report/video evidence (P8) are the remaining implementation work. Q7, Q8 and Q9 remain deferred and are not code-blocking.
