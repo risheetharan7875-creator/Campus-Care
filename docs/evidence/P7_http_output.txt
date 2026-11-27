@@ -1,0 +1,56 @@
+﻿CampusCare P7 HTTP verification - 2026-11-28 02:07:44
+--- Static routes ---
+PASS | static /student-dashboard.html returns 200 HTML with data-page="student-dashboard"
+PASS | static /admin-staff.html returns 200 HTML with data-page="admin-staff"
+PASS | static /student-issues.html returns 200 HTML with data-page="student-issues"
+PASS | static /staff-issues.html returns 200 HTML with data-page="staff-issues"
+PASS | static /admin-issues.html returns 200 HTML with data-page="admin-issues"
+PASS | static /admin-users.html returns 200 HTML with data-page="admin-users"
+PASS | static /feedback.html returns 200 HTML with data-page="feedback"
+PASS | static /ai-results.html returns 200 HTML with data-page="ai-results"
+PASS | static /submit-issue.html returns 200 HTML with data-page="submit-issue"
+PASS | static /admin-ai.html returns 200 HTML with data-page="admin-ai"
+PASS | static /admin-feedback.html returns 200 HTML with data-page="admin-feedback"
+PASS | static /staff-dashboard.html returns 200 HTML with data-page="staff-dashboard"
+PASS | static /staff-history.html returns 200 HTML with data-page="staff-history"
+PASS | static /admin-reports.html returns 200 HTML with data-page="admin-reports"
+PASS | static /student-issue-detail.html returns 200 HTML with data-page="student-issue-detail"
+PASS | static /admin-dashboard.html returns 200 HTML with data-page="admin-dashboard"
+PASS | static /staff-task.html returns 200 HTML with data-page="staff-task"
+PASS | asset /css/styles.css returns 200
+PASS | asset /js/api.js returns 200
+PASS | asset /js/app.js returns 200
+PASS | asset /js/auth.js returns 200
+PASS | asset /js/student.js returns 200
+PASS | asset /js/staff.js returns 200
+PASS | asset /js/admin.js returns 200
+PASS | asset /js/ai.js returns 200
+PASS | encoded static traversal is rejected
+--- Authentication and dashboard routes ---
+PASS | student sign-in returns 200
+PASS | student dashboardRoute is /student-dashboard.html
+PASS | staff sign-in returns /staff-dashboard.html
+PASS | admin sign-in returns /admin-dashboard.html
+PASS | protected route without token returns 401
+PASS | student cannot call admin user list
+--- End-to-end data used by the screens ---
+PASS | student can submit an issue from the submit screen payload
+PASS | my issues screen data contains the new issue
+PASS | issue detail screen data returns the issue
+PASS | tracking timeline screen data returns history
+PASS | feedback before resolution is rejected
+PASS | admin can move issue to UNDER_REVIEW
+PASS | admin issue management can assign staff
+PASS | staff task screen can accept assignment
+PASS | staff task screen can save progress
+PASS | staff task screen can record an action
+PASS | staff task screen can resolve the issue
+PASS | student feedback screen can submit feedback
+PASS | admin feedback review screen sees the feedback
+PASS | AI panel receives safe 200 fallback when no key is configured
+PASS | admin dashboard analytics endpoint returns counts
+PASS | reports screen can generate a report
+PASS | reports screen can list saved reports
+PASS | AI insights screen can read history
+--- Result ---
+P7 HTTP checks passed: 50 / 50

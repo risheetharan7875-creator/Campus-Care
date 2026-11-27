@@ -375,25 +375,53 @@ Exceeding the AI limit returns `429 RATE_LIMITED`. These limit values are accept
 
 ## 13. Static frontend routes
 
+The Java process serves the complete P7 GUI and the JSON API from one port. No build
+step, framework or CDN is required.
+
 | Path | File |
 |---|---|
 | `/` | `frontend/index.html` |
 | `/login.html` | `frontend/login.html` |
 | `/register.html` | `frontend/register.html` |
+| `/student-dashboard.html` | `frontend/student-dashboard.html` |
+| `/student-issues.html` | `frontend/student-issues.html` |
+| `/submit-issue.html` | `frontend/submit-issue.html` |
+| `/student-issue-detail.html` | `frontend/student-issue-detail.html` |
+| `/feedback.html` | `frontend/feedback.html` |
+| `/staff-dashboard.html` | `frontend/staff-dashboard.html` |
+| `/staff-issues.html` | `frontend/staff-issues.html` |
+| `/staff-task.html` | `frontend/staff-task.html` |
+| `/staff-history.html` | `frontend/staff-history.html` |
+| `/admin-dashboard.html` | `frontend/admin-dashboard.html` |
+| `/admin-issues.html` | `frontend/admin-issues.html` |
+| `/admin-users.html` | `frontend/admin-users.html` |
+| `/admin-staff.html` | `frontend/admin-staff.html` |
+| `/admin-feedback.html` | `frontend/admin-feedback.html` |
+| `/admin-reports.html` | `frontend/admin-reports.html` |
+| `/admin-ai.html` | `frontend/admin-ai.html` |
+| `/ai-results.html` | `frontend/ai-results.html` |
 | `/css/styles.css` | `frontend/css/styles.css` |
 | `/js/api.js` | `frontend/js/api.js` |
 | `/js/app.js` | `frontend/js/app.js` |
 | `/js/auth.js` | `frontend/js/auth.js` |
+| `/js/student.js` | `frontend/js/student.js` |
+| `/js/staff.js` | `frontend/js/staff.js` |
+| `/js/admin.js` | `frontend/js/admin.js` |
+| `/js/ai.js` | `frontend/js/ai.js` |
 | Unknown path | 404 plain text or `frontend/404.html` |
 
-Static handler must reject paths containing `..`, `/..`, or absolute path markers. The
-role dashboards listed in login responses are added as static routes in Phase P7; until
-then sign-in returns to `/`.
+Static handler must reject paths containing `..`, `/..`, or absolute path markers.
+Sign-in now redirects to the `dashboardRoute` returned by the Java login response
+(`/student-dashboard.html`, `/staff-dashboard.html` or `/admin-dashboard.html`).
+`frontend/js/app.js` applies the client-side route guard for presentation only; the
+backend repeats every authorization and ownership check. The staff Active/Completed
+filter in `frontend/js/staff.js` is a client-side view filter over backend data and does
+not change stored status or permissions. P7 added no API endpoint.
 
 ### P3 read-only ownership slice
 
 These read endpoints were implemented in P3 so the ownership guard could be exercised
-before role dashboards exist; the mutation endpoints followed in P4:
+before the role dashboards were built; the mutation endpoints followed in P4:
 
 | Method | Endpoint | Rule | Error |
 |---|---|---|---|

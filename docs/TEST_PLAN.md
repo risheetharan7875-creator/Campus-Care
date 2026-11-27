@@ -16,6 +16,10 @@ Verify that every mandatory academic requirement and every CampusCare feature wo
 | Config for fallback tests | `config.txt` with `apiKey=` blank, or network disabled |
 | Data reset | Delete `data/*.txt`, `data/backup/*`, `reports/*` before a clean run |
 
+D-06 remains a placeholder/mock decision. All local success evidence was produced with a
+blank key and a local mock response; real-provider success verification is deferred until
+an evaluator supplies a local `config.txt`. Never commit that file.
+
 Fictional test accounts (never real data):
 
 | ID | Role | Email | Password |
@@ -155,6 +159,12 @@ Fictional issue: `ISS0001` — “Lamp out in Block A corridor”, Electrical, B
 | TC-UI-01 | All role journeys in browser | Landing → register → student → staff → admin paths complete; network tab shows `fetch` to backend |
 | TC-UI-02 | Accessibility | Labels, focus rings, aria-live errors, keyboard navigation, contrast |
 | TC-UI-03 | States | Loading, empty, error, 401 redirect, AI fallback banner all render correctly |
+| TC-UI-04 | P7 shell and role routing | Login redirects to the Java `dashboardRoute`; each role sees only its own navigation; direct cross-role navigation is rejected by the presentation guard while the backend remains authoritative |
+| TC-UI-05 | P7 student GUI journey | Invalid submit fields are highlighted; valid submit creates an issue; AI fallback banner appears; issue detail/history and shared AI results render; My issues filter/clear works; duplicate feedback shows the 409 message |
+| TC-UI-06 | P7 admin triage GUI | Issue review applies `UNDER_REVIEW`, final `HIGH` priority and assignment to an active staff member; history records each action and AI advisory buttons show the fallback without changing priority |
+| TC-UI-07 | P7 staff task GUI | Accepted assignment shows progress/action notes immediately; resolve sets `RESOLVED`; Completed filter shows only completed rows and backend still blocks non-owners |
+| TC-UI-08 | P7 admin management GUI | User list, staff create with validation, report generation/list, AI insights fallback and feedback review all render from backend data |
+| TC-UI-09 | P7 layout and states | 17 screens and shared shell/AI page load over HTTP; responsive CSS, labels, loading/empty/error/fallback states and client-side validation mirror are present; no JS business rules |
 | TC-CON-00 | P1 Scanner diagnostic menu | `java ... Main --console` reads a choice with `Scanner`; configuration and launch-information options print safely; exit works; GUI remains default |
 | TC-CON-01 | Scanner console | `java ... Main --console` shows text menu; login/list/generate report work after P3; GUI still default |
 
@@ -277,7 +287,15 @@ Fictional issue: `ISS0001` — “Lamp out in Block A corridor”, Electrical, B
 | TC-SEC-03 | 2026-11-27 | OpenCode agent | Pass | `docs/evidence/P6_http_output.txt` | Student/staff denied admin analytics; student denied report generate/list and feedback review. |
 | TC-API-04 | 2026-11-27 | OpenCode agent | Pass | `docs/evidence/P6_http_output.txt` | POST analytics and POST feedback list returned 405 `METHOD_NOT_ALLOWED`. |
 | TC-FIO-02 | 2026-11-27 | OpenCode agent | Pass | `docs/evidence/P6_http_output.txt` | Report files, analytics counts and feedback reloaded after restart; old session token was rejected. |
-| TC-... | | | | | |
+| TC-UI-01 | 2026-11-28 | OpenCode agent | Pass | `docs/evidence/P7_http_output.txt`; `P7_student_dashboard.png`, `P7_staff_dashboard.png`, `P7_admin_dashboard.png` | Student, staff and admin journeys completed in the browser; all 17 screens and seven scripts served 200; `fetch` calls observed through backend-driven data. |
+| TC-UI-02 | 2026-11-28 | OpenCode agent | Pass | `docs/evidence/P7_*.png`; source review | Labels, `aria-live` alerts, focus-visible styles, semantic landmarks and responsive breakpoints present across the shell and role screens. |
+| TC-UI-03 | 2026-11-28 | OpenCode agent | Pass | `docs/evidence/P7_submit_ai_fallback.png`, `P7_admin_ai.png`, `P7_http_output.txt` | Loading, empty, validation error, duplicate feedback 409, 401 redirect and AI fallback states rendered without console exceptions. |
+| TC-UI-04 | 2026-11-28 | OpenCode agent | Pass | `docs/evidence/P7_http_output.txt`; browser session | Login returned the documented dashboard route for each role; role-specific navigation and presentation guard worked; backend role checks still enforced. |
+| TC-UI-05 | 2026-11-28 | OpenCode agent | Pass | `docs/evidence/P7_student_dashboard.png`, `P7_submit_ai_fallback.png`, `P7_student_issue_detail.png`, `P7_student_feedback.png` | Invalid fields highlighted; valid `ISS0002` submitted; AI fallback shown; detail/history, shared AI results, filter/clear and duplicate feedback 409 verified. |
+| TC-UI-06 | 2026-11-28 | OpenCode agent | Pass | `docs/evidence/P7_admin_issue_management.png` | `SUBMITTED → UNDER_REVIEW → ASSIGNED`, priority set to `HIGH`, `STF0001` assigned, history written, AI fallback advisory did not alter final priority. |
+| TC-UI-07 | 2026-11-28 | OpenCode agent | Pass | `docs/evidence/P7_staff_task_resolved.png`; browser session | Accept, progress, action and resolve worked; notes appeared immediately; `IN_PROGRESS → RESOLVED` recorded; Completed filter showed only `RESOLVED` rows. |
+| TC-UI-08 | 2026-11-28 | OpenCode agent | Pass | `docs/evidence/P7_admin_users.png`, `P7_admin_staff.png`, `P7_admin_reports.png`, `P7_admin_ai.png`, `P7_admin_feedback.png` | User/staff lists and staff create (including digit-in-name rejection) worked; analytics report saved to a unique D-14 file; AI fallback and both feedback rows visible. |
+| TC-UI-09 | 2026-11-28 | OpenCode agent | Pass | `docs/evidence/P7_http_output.txt`; `node --check` and source scans | 17 screens, shared shell and shared AI page served; responsive/error states and validation mirror verified; prohibited collections and JS business-rule scan clean. |
 
 ## 16. Definition of done
 

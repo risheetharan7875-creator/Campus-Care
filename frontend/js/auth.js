@@ -50,7 +50,7 @@
       dashboardRoute: data.dashboardRoute
     });
     showSuccess("Signed in as " + data.name + ". Opening CampusCare…");
-    window.location.assign("/");
+    window.location.assign(data.dashboardRoute || "/");
   }
 
   function signIn(email, password) {

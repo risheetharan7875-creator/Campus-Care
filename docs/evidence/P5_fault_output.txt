@@ -1,0 +1,8 @@
+﻿PASS TC-AI-08 - unreachable endpoint fallback 200 {"aiAvailable":false,"reply":"","advisory":true,"fallbackMessage":"AI assistance is temporarily unavailable. You can continue without it.","analysisId":""}
+PASS TC-AI-08 - health after connection failure 200 {"status":"OK","project":"CampusCare"}
+PASS TC-AI-08 - 500 provider response fallback 200 {"aiAvailable":false,"reply":"","advisory":true,"fallbackMessage":"AI assistance is temporarily unavailable. You can continue without it.","analysisId":""}
+PASS TC-AI-08 - empty provider response fallback 200 {"aiAvailable":false,"reply":"","advisory":true,"fallbackMessage":"AI assistance is temporarily unavailable. You can continue without it.","analysisId":""}
+PASS TC-AI-08 - notext provider response fallback 200 {"aiAvailable":false,"reply":"","advisory":true,"fallbackMessage":"AI assistance is temporarily unavailable. You can continue without it.","analysisId":""}
+PASS TC-AI-09 - ai_log.txt has 4 FALLBACK lines for fault cases
+PASS TC-AI-09 - no key or header in fault log
+TOTAL PASSED=7 FAILED=0

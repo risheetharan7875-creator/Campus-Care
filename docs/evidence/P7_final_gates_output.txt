@@ -1,0 +1,319 @@
+﻿CampusCare final P7 gate rerun - 2026-11-28 02:06:20
+=== Static gates ===
+PASS | node --check clean for 7 JavaScript files (admin.js, ai.js, api.js, app.js, auth.js, staff.js, student.js)
+PASS | javac --release 17 -Xlint:all clean with no warnings
+PASS | no prohibited collection import or object-store declaration found
+ARRAY | private final MaintenanceRecord[] records = new MaintenanceRecord[RECORD_CAPACITY];
+ARRAY | private final CampusIssue[] issues = new CampusIssue[ISSUE_CAPACITY];
+ARRAY | private final IssueHistory[] histories = new IssueHistory[HISTORY_CAPACITY];
+ARRAY | private final Feedback[] feedbacks = new Feedback[FEEDBACK_CAPACITY];
+ARRAY | private final AIAnalysis[] analyses = new AIAnalysis[ANALYSIS_CAPACITY];
+ARRAY | private final Session[] sessions = new Session[SESSION_CAPACITY];
+ARRAY | private final User[] users = new User[USER_CAPACITY];
+COUNTER | private int recordCount = 0;
+COUNTER | private int issueCount = 0;
+COUNTER | private int historyCount = 0;
+COUNTER | private int feedbackCount = 0;
+COUNTER | private int analysisCount = 0;
+COUNTER | private int sessionCount = 0;
+COUNTER | private int userCount = 0;
+PASS | seven object arrays each paired with an explicit int counter
+PASS | no transition table, authorization function, hashing, file/report or HTTP-connection rule in JS
+INFO | Java InputValidator rule markers: 61; frontend validation-mirror markers: 65
+PASS | Java validation rules and advisory frontend validation mirror both present
+PASS | config.txt untracked and ignored; real-key pattern scan clean; local config.txt present: False
+=== Behaviour harnesses ===
+PASS TC-FIO-03 - missing files start empty
+PASS TC-ARR-03 - sequential IDs by prefix
+PASS TC-OOP-02 - subclass overrides through User reference
+PASS TC-SEC-05 - PBKDF2 hash and no plaintext password
+PASS TC-AUTH-01b - duplicate email rejected with field name
+PASS TC-STU-02 - issue submitted with SUBMITTED/MEDIUM and history
+PASS TC-STU-03 - reporter ownership filter
+PASS TC-FIO-01 - escape/unescape round trip
+PASS TC-ADM-06 - first assignment sets ASSIGNED/PENDING
+PASS TC-STU-05 - assignment history records real from-status
+PASS TC-STF-03 - accept sets IN_PROGRESS/ACCEPTED
+PASS TC-STF-06 - action text stored
+PASS TC-STF-07 - remarks validated before resolution
+PASS TC-STF-07 - resolve sets RESOLVED/COMPLETED
+PASS TC-STU-06 - feedback accepted after resolution
+PASS TC-STU-06 - duplicate feedback rejected
+PASS TC-AI-09 - AI analysis stored with requester and feature
+PASS TC-ADM-06 - reassignment marks old record and keeps real from-status
+PASS TC-ADM-07 - RESOLVED to SUBMITTED rejected
+PASS TC-API-03 - missing issue throws NotFoundException
+PASS TC-SEC-01 - session role check
+PASS TC-AI-10 - 11th AI request in window refused
+PASS TC-ARR-04 - delete shift-left keeps remaining sessions in order
+PASS TC-FIO-06 - backup folder contains previous versions
+PASS TC-FIO-02 - all stores reload with correct counters
+PASS TC-FIO-04 - corrupt line skipped and warning logged
+PASS TC-FIO-01 - escaped text and status survive restart
+PASS TC-OOP-01 - correct subclass rebuilt from file
+PASS TC-ARR-02 - issue array filled to capacity 500 without overwrite
+PASS TC-ARR-02 - 501st submit throws StorageException and count stays 500
+TOTAL PASSED=30 FAILED=0
+PASS | P2 manager/persistence harness summary matched TOTAL PASSED=30 FAILED=0
+--- P3 HTTP harness ---
+PASS TC-REG-02 - javac --release 17 -Xlint:all produced no errors
+PASS TC-AUTH-01 - register 201 {"ok":true,"userId":"STU0003","role":"STUDENT","dashboardRoute":"/student-dashboard.html","message":"Registration successful."}
+PASS TC-SEC-05 - new password hashed in users.txt
+PASS TC-AUTH-01b - duplicate 409 {"error":{"code":"CONFLICT","message":"Email is already registered.","field":"email"}}
+PASS TC-AUTH-02b - wrong password 401 {"error":{"code":"AUTH_REQUIRED","message":"Email or password is incorrect."}}
+PASS TC-AUTH-02b - inactive account rejected 401 {"error":{"code":"AUTH_REQUIRED","message":"Email or password is incorrect."}}
+PASS TC-AUTH-02 - student login 200 {"token":"db753cb08245662ad3b816a66fd3167c","userId":"STU0001","role":"STUDENT","name":"Ahmad Student","dashboardRoute":"/student-dashboard.html"}
+PASS TC-SEC-01 - no token 401 {"error":{"code":"AUTH_REQUIRED","message":"Please sign in to continue."}}
+PASS TC-SEC-01 - me 200 {"userId":"STU0001","fullName":"Ahmad Student","email":"ahmad@student.edu.my","role":"STUDENT","dashboardRoute":"/student-dashboard.html","description":"Reports and tracks campus issues.","permissions":"ISSUE_SUBMIT, ISSUE_VIEW_OWN, FEEDBACK_SUBMIT"}
+PASS TC-STU-01 - profile PUT 200 {"userId":"STU0001","fullName":"Ahmad Updated","email":"ahmad@student.edu.my","role":"STUDENT","dashboardRoute":"/student-dashboard.html","description":"Reports and tracks campus issues.","permissions":"ISSUE_SUBMIT, ISSUE_VIEW_OWN, FEEDBACK_SUBMIT"}
+PASS TC-AUTH-03 - logout 200 {"ok":true}
+PASS TC-AUTH-03 - reused token 401 {"error":{"code":"AUTH_REQUIRED","message":"Your session has expired. Please sign in again."}}
+PASS TC-API-04 - wrong method 405 {"error":{"code":"METHOD_NOT_ALLOWED","message":"Method not allowed."}}
+PASS TC-API-04 - wrong method on admin endpoint 405 {"error":{"code":"METHOD_NOT_ALLOWED","message":"Method not allowed."}}
+PASS TC-API-02 - invalid body 400 {"error":{"code":"VALIDATION_ERROR","message":"fullName must be 3 to 100 characters.","field":"fullName"}}
+PASS TC-API-02 - oversized body 400 {"error":{"code":"VALIDATION_ERROR","message":"Request body is too large.","field":"body"}}
+PASS TC-AUTH-02 - admin login 200 {"token":"9a35ee003e332b03d4b98b0d24a6168b","userId":"ADM0001","role":"ADMINISTRATOR","name":"Admin User","dashboardRoute":"/admin-dashboard.html"}
+PASS TC-ADM-01 - admin users 200 without secrets [{"userId":"STU0001","fullName":"Ahmad Updated","email":"ahmad@student.edu.my","role":"STUDENT","active":true,"dashboardRoute":"/student-dashboard.html"},{"userId":"STU0002","fullName":"Meera Student","email":"meera@student.edu.my","role":"STUDENT","active":false,"dashboardRoute":"/student-dashboard.html"},{"userId":"STF0001","fullName":"Ravi Staff","email":"ravi@staff.edu.my","role":"MAINTENANCE_STAFF","active":true,"dashboardRoute":"/staff-dashboard.html"},{"userId":"STF0002","fullName":"Siti Staff","email":"siti@staff.edu.my","role":"MAINTENANCE_STAFF","active":true,"dashboardRoute":"/staff-dashboard.html"},{"userId":"ADM0001","fullName":"Admin User","email":"admin@campus.edu.my","role":"ADMINISTRATOR","active":true,"dashboardRoute":"/admin-dashboard.html"},{"userId":"STU0003","fullName":"New Student","email":"new@student.edu.my","role":"STUDENT","active":true,"dashboardRoute":"/student-dashboard.html"}]
+PASS TC-SEC-03 - revoked student token blocked {"error":{"code":"AUTH_REQUIRED","message":"Your session has expired. Please sign in again."}}
+PASS TC-SEC-03 - student admin endpoint 403 {"error":{"code":"FORBIDDEN","message":"Administrator access is required."}}
+PASS TC-SEC-02 - non-owner issue 403 {"error":{"code":"FORBIDDEN","message":"You do not have access to this issue."}}
+PASS TC-STU-03 - owner issue detail 200 {"issueId":"ISS0001","reporterId":"STU0001","title":"Lamp out in Block A corridor","description":"Corridor lights on level 2 have been out for three days. Pipe | test\nnew line.","category":"Electrical","location":"Block A, Level 2","createdAt":"2026-11-28 02:06:28","updatedAt":"2026-11-28 02:06:29","priority":"MEDIUM","status":"RESOLVED","assignedStaffId":"STF0001","resolutionRemarks":"Replaced the faulty starter and tested the lights."}
+PASS TC-STU-03 - own issues 200 [{"issueId":"ISS0001","reporterId":"STU0001","title":"Lamp out in Block A corridor","description":"Corridor lights on level 2 have been out for three days. Pipe | test\nnew line.","category":"Electrical","location":"Block A, Level 2","createdAt":"2026-11-28 02:06:28","updatedAt":"2026-11-28 02:06:29","priority":"MEDIUM","status":"RESOLVED","assignedStaffId":"STF0001","resolutionRemarks":"Replaced the faulty starter and tested the lights."}]
+PASS TC-SEC-03 - admin own-issues list 403 {"error":{"code":"FORBIDDEN","message":"This list is available to students only."}}
+PASS TC-STU-05 - owned history 200 [{"historyId":"HIS0001","issueId":"ISS0001","actorId":"STU0001","action":"SUBMIT","fromStatus":"","toStatus":"SUBMITTED","note":"Issue created","timestamp":"2026-11-28 02:06:28"},{"historyId":"HIS0002","issueId":"ISS0001","actorId":"ADM0001","action":"STATUS","fromStatus":"SUBMITTED","toStatus":"UNDER_REVIEW","note":"Reviewed","timestamp":"2026-11-28 02:06:28"},{"historyId":"HIS0003","issueId":"ISS0001","actorId":"ADM0001","action":"ASSIGN","fromStatus":"UNDER_REVIEW","toStatus":"ASSIGNED","note":"Assigned to STF0001","timestamp":"2026-11-28 02:06:28"},{"historyId":"HIS0004","issueId":"ISS0001","actorId":"STF0001","action":"ACCEPT","fromStatus":"ASSIGNED","toStatus":"IN_PROGRESS","note":"Assignment accepted","timestamp":"2026-11-28 02:06:28"},{"historyId":"HIS0005","issueId":"ISS0001","actorId":"STF0001","action":"RESOLVE","fromStatus":"IN_PROGRESS","toStatus":"RESOLVED","note":"Replaced the faulty starter and tested the lights.","timestamp":"2026-11-28 02:06:29"}]
+PASS TC-API-03 - missing issue 404 {"error":{"code":"NOT_FOUND","message":"Issue not found."}}
+PASS TC-STF-02 - assigned staff issue 200 {"issueId":"ISS0001","reporterId":"STU0001","title":"Lamp out in Block A corridor","description":"Corridor lights on level 2 have been out for three days. Pipe | test\nnew line.","category":"Electrical","location":"Block A, Level 2","createdAt":"2026-11-28 02:06:28","updatedAt":"2026-11-28 02:06:29","priority":"MEDIUM","status":"RESOLVED","assignedStaffId":"STF0001","resolutionRemarks":"Replaced the faulty starter and tested the lights."}
+PASS TC-STF-02 - unassigned staff issue 403 {"error":{"code":"FORBIDDEN","message":"You do not have access to this issue."}}
+PASS TC-UI-00 - /login.html 200 text/html; charset=utf-8
+PASS TC-UI-00 - /register.html 200 text/html; charset=utf-8
+PASS TC-UI-00 - /js/api.js 200 application/javascript; charset=utf-8
+PASS TC-UI-00 - /js/auth.js 200 application/javascript; charset=utf-8
+PASS TC-FIO-02 - old token invalid after restart {"error":{"code":"AUTH_REQUIRED","message":"Your session has expired. Please sign in again."}}
+PASS TC-FIO-02 - issue data survived restart [{"issueId":"ISS0001","reporterId":"STU0001","title":"Lamp out in Block A corridor","description":"Corridor lights on level 2 have been out for three days. Pipe | test\nnew line.","category":"Electrical","location":"Block A, Level 2","createdAt":"2026-11-28 02:06:28","updatedAt":"2026-11-28 02:06:29","priority":"MEDIUM","status":"RESOLVED","assignedStaffId":"STF0001","resolutionRemarks":"Replaced the faulty starter and tested the lights."}]
+PASS TC-FIO-02 - profile edit survived restart {"userId":"STU0001","fullName":"Ahmad Updated","email":"ahmad@student.edu.my","role":"STUDENT","dashboardRoute":"/student-dashboard.html","description":"Reports and tracks campus issues.","permissions":"ISSUE_SUBMIT, ISSUE_VIEW_OWN, FEEDBACK_SUBMIT"}
+TOTAL PASSED=35 FAILED=0
+evidence written: docs/evidence/P3_http_output.txt
+PASS | P3 HTTP harness summary matched TOTAL PASSED=35 FAILED=0
+--- P4 HTTP harness ---
+PASS TC-REG-02 - javac --release 17 -Xlint:all produced no errors
+PASS TC-AUTH-02 - student login {"token":"dc603f303345103a8fe8b4bcbc36d96c","userId":"STU0001","role":"STUDENT","name":"Ahmad Student","dashboardRoute":"/student-dashboard.html"}
+PASS TC-STU-02c - short title 400 {"error":{"code":"VALIDATION_ERROR","message":"title must be 5 to 120 characters.","field":"title"}}
+PASS TC-STU-02b - bad category 400 {"error":{"code":"VALIDATION_ERROR","message":"Choose a valid category.","field":"category"}}
+PASS TC-STU-02 - submit ISS0001 201 {"issueId":"ISS0001","status":"SUBMITTED","priority":"MEDIUM","createdAt":"2026-11-28 02:06:59","message":"Issue submitted successfully."}
+PASS TC-STU-02 - submit ISS0002 201 {"issueId":"ISS0002","status":"SUBMITTED","priority":"MEDIUM","createdAt":"2026-11-28 02:06:59","message":"Issue submitted successfully."}
+PASS TC-STU-03 - own issue list [{"issueId":"ISS0001","reporterId":"STU0001","title":"Lamp out in Block A corridor","description":"Corridor lights on level 2 have been out for three days.","ca
+PASS TC-STU-04 - student filters [{"issueId":"ISS0001","reporterId":"STU0001","title":"Lamp out in Block A corridor","description":"Corridor lights on level 2 have been out for three days.","category":"Electrical","location":"Block A, Level 2","createdAt":"2026-11-28 02:06:59","updatedAt":"2026-11-28 02:06:59","priority":"MEDIUM","status":"SUBMITTED","assignedStaffId":"","resolutionRemarks":""}]
+PASS TC-STU-04 - bad student filter 400 {"error":{"code":"VALIDATION_ERROR","message":"Unknown status filter.","field":"status"}}
+PASS TC-AUTH-02 - admin login {"token":"f783f74763631a02773e66f2864cc2fc","userId":"ADM0001","role":"ADMINISTRATOR","name":"Admin User","dashboardRoute":"/admin-dashboard.html"}
+PASS TC-ADM-03 - admin sees all issues [{"issueId":"ISS0001","reporterId":"STU0001","title":"Lamp out in Block A corridor","description":"Corridor lights on level 2 have been out for three days.","ca
+PASS TC-ADM-04 - combined filters [{"issueId":"ISS0001","reporterId":"STU0001","title":"Lamp out in Block A corridor","description":"Corridor lights on level 2 have been out for three days.","category":"Electrical","location":"Block A, Level 2","createdAt":"2026-11-28 02:06:59","updatedAt":"2026-11-28 02:06:59","priority":"MEDIUM","status":"SUBMITTED","assignedStaffId":"","resolutionRemarks":""}]
+PASS TC-ADM-04 - invalid filter 400 {"error":{"code":"VALIDATION_ERROR","message":"Unknown status filter.","field":"status"}}
+PASS TC-ADM-07 - illegal transition 400 {"error":{"code":"VALIDATION_ERROR","message":"That status transition is not allowed.","field":"status"}}
+PASS TC-ADM-07 - legal transition 200 {"issueId":"ISS0001","status":"UNDER_REVIEW","message":"Status updated."}
+PASS TC-ADM-05 - bad priority 400 {"error":{"code":"VALIDATION_ERROR","message":"Choose a valid priority.","field":"priority"}}
+PASS TC-ADM-05 - set priority 200 {"issueId":"ISS0001","priority":"CRITICAL","message":"Priority updated."}
+PASS TC-ADM-01 - deactivate staff 200 {"userId":"STF0002","fullName":"Siti Staff","role":"MAINTENANCE_STAFF","active":false,"message":"Account status updated."}
+PASS TC-ADM-06 - inactive staff 400 {"error":{"code":"VALIDATION_ERROR","message":"Target must be an active maintenance staff member.","field":"staffId"}}
+PASS TC-ADM-06 - assign 201 {"ok":true,"issueId":"ISS0001","recordId":"REC0001","assignedStaffId":"STF0001","status":"ASSIGNED","message":"Issue assigned."}
+PASS TC-ADM-06 - double assign 409 {"error":{"code":"CONFLICT","message":"Issue already has an active assignment.","field":"issueId"}}
+PASS TC-ADM-01 - self deactivate 400 {"error":{"code":"VALIDATION_ERROR","message":"You cannot change your own account status.","field":"userId"}}
+PASS TC-ADM-02 - role spoof forced to staff {"ok":true,"userId":"STF0003","role":"MAINTENANCE_STAFF","dashboardRoute":"/staff-dashboard.html","message":"Maintenance staff account created."}
+PASS TC-ADM-02 - duplicate staff 409 {"error":{"code":"CONFLICT","message":"Email is already registered.","field":"email"}}
+PASS TC-AUTH-02 - staff login {"token":"1b4199f7ad7cad66ae8e2ff4bf0fbddf","userId":"STF0001","role":"MAINTENANCE_STAFF","name":"Ravi Staff","dashboardRoute":"/staff-dashboard.html"}
+PASS TC-STF-01 - staff queue [{"issueId":"ISS0001","reporterId":"STU0001","title":"Lamp out in Block A corridor","description":"Corridor lights on level 2 have been out for three days.","ca
+PASS TC-STF-02 - assigned detail 200 {"issueId":"ISS0001","reporterId":"STU0001","title":"Lamp out in Block A corridor","description":"Corridor lights on level 2 have been out f
+PASS TC-STF-02 - unassigned detail 403 {"error":{"code":"FORBIDDEN","message":"This issue is not assigned to you."}}
+PASS TC-STF-03 - accept 201 {"ok":true,"status":"IN_PROGRESS","message":"Assignment accepted."}
+PASS TC-STF-03 - second accept 400 {"error":{"code":"VALIDATION_ERROR","message":"Only a pending assignment can be accepted.","field":"issueId"}}
+PASS TC-STF-05 - short note 400 {"error":{"code":"VALIDATION_ERROR","message":"progressNote must be 10 to 1000 characters.","field":"progressNote"}}
+PASS TC-STF-05 - valid note 200 {"ok":true,"status":"IN_PROGRESS","message":"Progress updated."}
+PASS TC-STF-05 - 1000-char note 200 {"ok":true,"status":"IN_PROGRESS","message":"Progress updated."}
+PASS TC-STF-05 - 1001-char note 400 {"error":{"code":"VALIDATION_ERROR","message":"progressNote must be 10 to 1000 characters.","field":"progressNote"}}
+PASS TC-STF-06 - first action 201 {"ok":true,"status":"IN_PROGRESS","message":"Action recorded."}
+PASS TC-STF-06 - second action 201 {"ok":true,"status":"IN_PROGRESS","message":"Action recorded."}
+PASS TC-STF-07 - short remarks 400 {"error":{"code":"VALIDATION_ERROR","message":"remarks must be 10 to 2000 characters.","field":"remarks"}}
+PASS TC-STF-07 - resolve 201 {"ok":true,"status":"RESOLVED","message":"Issue resolved."}
+PASS TC-STU-06 - feedback 201 {"feedbackId":"FBK0001","issueId":"ISS0001","rating":5,"comment":"Lights work again.","submittedAt":"2026-11-28 02:07:01","message":"Feedback submitted."}
+PASS TC-STU-06 - second feedback 409 {"error":{"code":"CONFLICT","message":"Feedback was already submitted.","field":"issueId"}}
+PASS TC-SEC-02 - non-owner detail 403 {"error":{"code":"FORBIDDEN","message":"You do not have access to this issue."}}
+PASS TC-SEC-02 - non-owner feedback 403 {"error":{"code":"FORBIDDEN","message":"You do not own this issue."}}
+PASS TC-STU-05 - full history [{"historyId":"HIS0001","issueId":"ISS0001","actorId":"STU0001","action":"SUBMIT","fromStatus":"","toStatus":"SUBMITTED","note":"Issue created","timestamp":"2026-11-28 02:06:59"},{
+PASS TC-STF-08 - work history [{"recordId":"REC0001","issueId":"ISS0001","staffId":"STF0001","assignedAt":"2026-11-28 02:07:00","accepted":true,"progressNote":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+PASS TC-API-04 - wrong action method 405 {"error":{"code":"METHOD_NOT_ALLOWED","message":"Method not allowed."}}
+PASS TC-API-04 - wrong admin method 405 {"error":{"code":"METHOD_NOT_ALLOWED","message":"Method not allowed."}}
+PASS TC-ADM-07 - close issue 200 {"issueId":"ISS0001","status":"CLOSED","message":"Status updated."}
+PASS TC-FIO-02 - old staff token invalid after restart {"error":{"code":"AUTH_REQUIRED","message":"Your session has expired. Please sign in again."}}
+PASS TC-FIO-02 - work history survived restart [{"recordId":"REC0001","issueId":"ISS0001","staffId":"STF0001","assignedAt":"2026-11-28 02:07:00","accepted":true,"progressNote":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+PASS TC-FIO-02 - issue history survived restart [{"historyId":"HIS0001","issueId":"ISS0001","actorId":"STU0001","action":"SUBMIT","fromStatus":"","toStatus":"SUBMITTED","note":"Issue created","timestamp":"202
+TOTAL PASSED=50 FAILED=0
+evidence written: docs/evidence/P4_http_output.txt
+PASS | P4 HTTP harness summary matched TOTAL PASSED=50 FAILED=0
+--- P5 fallback harness ---
+PASS TC-REG-02 - javac --release 17 -Xlint:all produced no errors
+PASS TC-AUTH-02 - student and admin login succeeded
+PASS TC-STU-02 - issue created for AI ownership tests {"issueId":"ISS0001","status":"SUBMITTED","priority":"MEDIUM","createdAt":"2026-11-28 02:07:11","message":"Issue submitted successfully."}
+PASS TC-AI-08 - category (student) fallback 200 {"aiAvailable":false,"reply":"","advisory":true,"fallbackMessage":"AI assistance is temporarily unavailable. You can continue without it.","analysisId":""}
+PASS TC-AI-08 - summary (student) fallback 200 {"aiAvailable":false,"reply":"","advisory":true,"fallbackMessage":"AI assistance is temporarily unavailable. You can continue without it.","analysisId":""}
+PASS TC-AI-08 - priority (admin) fallback 200 {"aiAvailable":false,"reply":"","advisory":true,"fallbackMessage":"AI assistance is temporarily unavailable. You can continue without it.","analysisId":""}
+PASS TC-AI-08 - duplicates (admin) fallback 200 {"aiAvailable":false,"reply":"","advisory":true,"fallbackMessage":"AI assistance is temporarily unavailable. You can continue without it.","analysisId":""}
+PASS TC-AI-08 - insights (admin) fallback 200 {"aiAvailable":false,"reply":"","advisory":true,"fallbackMessage":"AI assistance is temporarily unavailable. You can continue without it.","analysisId":""}
+PASS TC-AI-08 - campus-summary (admin) fallback 200 {"aiAvailable":false,"reply":"","advisory":true,"fallbackMessage":"AI assistance is temporarily unavailable. You can continue without it.","analysisId":""}
+PASS TC-AI-08 - student priority 403 {"error":{"code":"FORBIDDEN","message":"Your role cannot use this AI feature."}}
+PASS TC-API-04 - wrong AI method 405 {"error":{"code":"METHOD_NOT_ALLOWED","message":"Method not allowed."}}
+PASS TC-STU-02b - empty description rejected before AI call {"error":{"code":"VALIDATION_ERROR","message":"description must be 1 to 2000 characters.","field":"description"}}
+PASS TC-AI-05 - owner AI analyses 200 []
+PASS TC-AI-05 - non-owner AI analyses 403 {"error":{"code":"FORBIDDEN","message":"You do not own this issue."}}
+PASS TC-AI-07 - admin AI history 200 []
+PASS TC-AI-07 - student AI history 403 {"error":{"code":"FORBIDDEN","message":"Administrator access is required."}}
+PASS TC-AI-10 - first ten AI calls returned 200
+PASS TC-AI-10 - 11th call 429 {"error":{"code":"RATE_LIMITED","message":"Too many AI requests. Please try again later."}}
+PASS TC-AI-08 - submit after AI fallback 201 {"issueId":"ISS0002","status":"SUBMITTED","priority":"MEDIUM","createdAt":"2026-11-28 02:07:12","message":"Issue submitted successfully."}
+PASS TC-AI-08 - review after AI fallback 200 {"issueId":"ISS0002","status":"UNDER_REVIEW","message":"Status updated."}
+PASS TC-AI-08 - assign after AI fallback 201 {"ok":true,"issueId":"ISS0002","recordId":"REC0001","assignedStaffId":"STF0001","status":"ASSIGNED","message":"Issue assigned."}
+PASS TC-AI-09 - ai_log.txt has 16 FALLBACK lines
+PASS TC-AI-09 - no key or header in ai_log.txt
+PASS TC-FIO-02 - AI log survived restart (16 lines)
+PASS TC-API-01 - health after restart 200 {"status":"OK","project":"CampusCare"}
+TOTAL PASSED=25 FAILED=0
+evidence written: docs/evidence/P5_fallback_output.txt
+PASS | P5 fallback harness summary matched TOTAL PASSED=25 FAILED=0
+--- AI extraction harness ---
+PASS TC-AI-01b - flat text field
+PASS TC-AI-01b - flat content field
+PASS TC-AI-01b - nested output object
+PASS TC-AI-01b - nested choices array
+PASS TC-AI-01b - raw non-JSON body
+PASS TC-AI-01b - unrecognised JSON returns empty
+PASS TC-AI-01b - empty body returns empty
+PASS TC-AI-01b - escaped newline is unescaped
+PASS TC-AI-01b - null body returns empty
+TOTAL PASSED=9 FAILED=0
+PASS | AI extraction harness summary matched TOTAL PASSED=9 FAILED=0
+--- P5 mock-success harness ---
+PASS TC-AUTH-02 - student and admin login succeeded
+PASS TC-STU-02 - issue created {"issueId":"ISS0001","status":"SUBMITTED","priority":"MEDIUM","createdAt":"2026-11-28 02:07:19","message":"Issue submitted successfully."}
+PASS TC-ADM-05 - priority set to HIGH before advisory test {"issueId":"ISS0001","priority":"HIGH","message":"Priority updated."}
+PASS TC-AI-01 - category success 200 {"aiAvailable":true,"reply":"Electrical","advisory":true,"analysisId":"AI0001"}
+PASS TC-AI-02 - priority success 200 {"aiAvailable":true,"reply":"CRITICAL","advisory":true,"analysisId":"AI0002"}
+PASS TC-AI-06 - AI priority did not change stored priority {"issueId":"ISS0001","reporterId":"STU0001","title":"Lamp out in Block A corridor","description":"Corridor lights on level 2 have been out for three days.","category":"Electrical","location":"Block A, Level 2","createdAt":"2026-11-28 02:07:19","updatedAt":"2026-11-28 02:07:19","priority":"HIGH","status":"SUBMITTED","assignedStaffId":"","resolutionRemarks":""}
+PASS TC-AI-03 - 2000-char summary 200 {"aiAvailable":true,"reply":"Lights out in Block A corridor for three days.","advisory":true,"analysisId":"AI0003"}
+PASS TC-AI-04 - duplicates success 200 {"aiAvailable":true,"reply":"ISS0003","advisory":true,"analysisId":"AI0004"}
+PASS TC-AI-07 - insights success 200 {"aiAvailable":true,"reply":"Recurring electrical faults; schedule routine checks.","advisory":true,"analysisId":"AI0005"}
+PASS TC-AI-07 - campus summary success 200 {"aiAvailable":true,"reply":"Two open campus issues reported this week.","advisory":true,"analysisId":"AI0006"}
+PASS TC-AI-05 - owner issue AI history [{"analysisId":"AI0001","issueId":"ISS0001","requestedBy":"STU0001","feature":"CATEGORY","prompt":"You are a campus maintenance assistant. Choose exactly one category from: Electrical, Plumbing, Facil
+PASS TC-AI-07 - admin AI history contains 6 bounded analyses
+PASS TC-AI-03 - every stored prompt is at most 4000 characters
+PASS TC-AI-09 - ai_log.txt has 6 OK lines
+PASS TC-AI-09 - no placeholder key or header in ai_log.txt
+TOTAL PASSED=15 FAILED=0
+evidence written: docs/evidence/P5_success_output.txt
+PASS | P5 mock-success harness summary matched TOTAL PASSED=15 FAILED=0
+--- P5 provider-fault harness ---
+PASS TC-AI-08 - unreachable endpoint fallback 200 {"aiAvailable":false,"reply":"","advisory":true,"fallbackMessage":"AI assistance is temporarily unavailable. You can continue without it.","analysisId":""}
+PASS TC-AI-08 - health after connection failure 200 {"status":"OK","project":"CampusCare"}
+PASS TC-AI-08 - 500 provider response fallback 200 {"aiAvailable":false,"reply":"","advisory":true,"fallbackMessage":"AI assistance is temporarily unavailable. You can continue without it.","analysisId":""}
+PASS TC-AI-08 - empty provider response fallback 200 {"aiAvailable":false,"reply":"","advisory":true,"fallbackMessage":"AI assistance is temporarily unavailable. You can continue without it.","analysisId":""}
+PASS TC-AI-08 - notext provider response fallback 200 {"aiAvailable":false,"reply":"","advisory":true,"fallbackMessage":"AI assistance is temporarily unavailable. You can continue without it.","analysisId":""}
+PASS TC-AI-09 - ai_log.txt has 4 FALLBACK lines for fault cases
+PASS TC-AI-09 - no key or header in fault log
+TOTAL PASSED=7 FAILED=0
+evidence written: docs/evidence/P5_fault_output.txt
+PASS | P5 provider-fault harness summary matched TOTAL PASSED=7 FAILED=0
+--- P6 HTTP harness ---
+PASS TC-REG-02 - javac --release 17 -Xlint:all produced no errors
+PASS TC-AUTH-02 - student, admin and staff logins succeeded
+PASS TC-STU-02 - twelve issues seeded for analytics
+PASS TC-ADM-05 - priorities and two review transitions applied
+PASS TC-ADM-08 - analytics 200 exact counts {"totalIssues":12,"byStatus":"SUBMITTED:10;UNDER_REVIEW:2;ASSIGNED:0;IN_PROGRESS:0;RESOLVED:0;CLOSED:0;REJECTED:0","byCategory":"Electrical:4;Plumbing:2;Facilities:2;Cleanliness:1;Infrastructure:1;Internet:1;Air Conditioning:0;Other:1","byPriority":"LOW:1;MEDIUM:9;HIGH:1;CRITICAL:1"}
+PASS TC-SEC-03 - student analytics denied 403 {"error":{"code":"FORBIDDEN","message":"Administrator access is required."}}
+PASS TC-SEC-03 - staff analytics denied 403 {"error":{"code":"FORBIDDEN","message":"Administrator access is required."}}
+PASS TC-API-04 - analytics wrong method 405 {"error":{"code":"METHOD_NOT_ALLOWED","message":"Method not allowed."}}
+PASS TC-ADM-09 - issues report saved as issues_20261128_020740.txt
+PASS TC-ADM-09 - analytics report saved as analytics_20261128_020740.txt
+PASS TC-ADM-09 - ai-summary report saved as ai-summary_20261128_020740.txt
+PASS TC-ADM-08 - issues report contains documented counts and tabular issue list
+PASS TC-AI-08 - ai-summary report fell back safely with blank key
+PASS TC-FIO-05 - path traversal report type rejected 400 {"error":{"code":"VALIDATION_ERROR","message":"Invalid report type.","field":"reportType"}}
+PASS TC-ADM-09 - missing report type rejected 400 {"error":{"code":"VALIDATION_ERROR","message":"Report type must be issues, analytics or ai-summary.","field":"reportType"}}
+PASS TC-SEC-03 - student report generation denied 403 {"error":{"code":"FORBIDDEN","message":"Administrator access is required."}}
+PASS TC-SEC-03 - student report listing denied 403 {"error":{"code":"FORBIDDEN","message":"Administrator access is required."}}
+PASS TC-ADM-09 - report list returned all three filenames ["ai-summary_20261128_020740.txt","analytics_20261128_020740.txt","issues_20261128_020740.txt"]
+PASS TC-ADM-09 - rapid repeat report kept a unique D-14 name {"fileName":"issues_20261128_020741.txt","path":"reports/issues_20261128_020741.txt","message":"Report saved."}
+PASS TC-AI-09 - ai-summary fallback logged once with no key
+PASS TC-ADM-06 - assign for feedback flow 201 {"ok":true,"issueId":"ISS0001","recordId":"REC0001","assignedStaffId":"STF0001","status":"ASSIGNED","message":"Issue assigned."}
+PASS TC-STF-03 - staff accept 201 {"ok":true,"status":"IN_PROGRESS","message":"Assignment accepted."}
+PASS TC-STF-07 - staff resolve 201 {"ok":true,"status":"RESOLVED","message":"Issue resolved."}
+PASS TC-STU-06 - feedback submitted 201 {"feedbackId":"FBK0001","issueId":"ISS0001","rating":5,"comment":"Lights work again.","submittedAt":"2026-11-28 02:07:40","message":"Feedback submitted."}
+PASS TC-ADM-10 - admin feedback review returned rating and comment [{"feedbackId":"FBK0001","issueId":"ISS0001","studentId":"STU0001","rating":5,"comment":"Lights work again.","submittedAt":"2026-11-28 02:07:40"}]
+PASS TC-SEC-03 - student feedback review denied 403 {"error":{"code":"FORBIDDEN","message":"Administrator access is required."}}
+PASS TC-API-04 - feedback list wrong method 405 {"error":{"code":"METHOD_NOT_ALLOWED","message":"Method not allowed."}}
+PASS TC-FIO-02 - reports survived restart and old token behaviour stayed safe
+PASS TC-ADM-09 - report list retained after restart ["ai-summary_20261128_020740.txt","analytics_20261128_020740.txt","issues_20261128_020740.txt","issues_20261128_020741.txt"]
+PASS TC-FIO-02 - issues reloaded after restart {"totalIssues":12,"byStatus":"SUBMITTED:10;UNDER_REVIEW:1;ASSIGNED:0;IN_PROGRESS:0;RESOLVED:1;CLOSED:0;REJECTED:0","byCategory":"Electrical:4;Plumbing:2;Facilities:2;Cleanliness:1;Infrastructure:1;Internet:1;Air Conditioning:0;Other:1","byPriority":"LOW:1;MEDIUM:9;HIGH:1;CRITICAL:1"}
+PASS TC-FIO-02 - feedback reloaded after restart [{"feedbackId":"FBK0001","issueId":"ISS0001","studentId":"STU0001","rating":5,"comment":"Lights work again.","submittedAt":"2026-11-28 02:07:40"}]
+TOTAL PASSED=31 FAILED=0
+evidence written: docs/evidence/P6_http_output.txt
+PASS | P6 HTTP harness summary matched TOTAL PASSED=31 FAILED=0
+--- P7 HTTP harness ---
+CampusCare P7 HTTP verification - 2026-11-28 02:07:44
+--- Static routes ---
+PASS | static /student-dashboard.html returns 200 HTML with data-page="student-dashboard"
+PASS | static /admin-staff.html returns 200 HTML with data-page="admin-staff"
+PASS | static /student-issues.html returns 200 HTML with data-page="student-issues"
+PASS | static /staff-issues.html returns 200 HTML with data-page="staff-issues"
+PASS | static /admin-issues.html returns 200 HTML with data-page="admin-issues"
+PASS | static /admin-users.html returns 200 HTML with data-page="admin-users"
+PASS | static /feedback.html returns 200 HTML with data-page="feedback"
+PASS | static /ai-results.html returns 200 HTML with data-page="ai-results"
+PASS | static /submit-issue.html returns 200 HTML with data-page="submit-issue"
+PASS | static /admin-ai.html returns 200 HTML with data-page="admin-ai"
+PASS | static /admin-feedback.html returns 200 HTML with data-page="admin-feedback"
+PASS | static /staff-dashboard.html returns 200 HTML with data-page="staff-dashboard"
+PASS | static /staff-history.html returns 200 HTML with data-page="staff-history"
+PASS | static /admin-reports.html returns 200 HTML with data-page="admin-reports"
+PASS | static /student-issue-detail.html returns 200 HTML with data-page="student-issue-detail"
+PASS | static /admin-dashboard.html returns 200 HTML with data-page="admin-dashboard"
+PASS | static /staff-task.html returns 200 HTML with data-page="staff-task"
+PASS | asset /css/styles.css returns 200
+PASS | asset /js/api.js returns 200
+PASS | asset /js/app.js returns 200
+PASS | asset /js/auth.js returns 200
+PASS | asset /js/student.js returns 200
+PASS | asset /js/staff.js returns 200
+PASS | asset /js/admin.js returns 200
+PASS | asset /js/ai.js returns 200
+PASS | encoded static traversal is rejected
+--- Authentication and dashboard routes ---
+PASS | student sign-in returns 200
+PASS | student dashboardRoute is /student-dashboard.html
+PASS | staff sign-in returns /staff-dashboard.html
+PASS | admin sign-in returns /admin-dashboard.html
+PASS | protected route without token returns 401
+PASS | student cannot call admin user list
+--- End-to-end data used by the screens ---
+PASS | student can submit an issue from the submit screen payload
+PASS | my issues screen data contains the new issue
+PASS | issue detail screen data returns the issue
+PASS | tracking timeline screen data returns history
+PASS | feedback before resolution is rejected
+PASS | admin can move issue to UNDER_REVIEW
+PASS | admin issue management can assign staff
+PASS | staff task screen can accept assignment
+PASS | staff task screen can save progress
+PASS | staff task screen can record an action
+PASS | staff task screen can resolve the issue
+PASS | student feedback screen can submit feedback
+PASS | admin feedback review screen sees the feedback
+PASS | AI panel receives safe 200 fallback when no key is configured
+PASS | admin dashboard analytics endpoint returns counts
+PASS | reports screen can generate a report
+PASS | reports screen can list saved reports
+PASS | AI insights screen can read history
+--- Result ---
+P7 HTTP checks passed: 50 / 50
+evidence written: docs/evidence/P7_http_output.txt
+PASS | P7 HTTP harness summary matched P7 HTTP checks passed: 50 / 50
+=== Restart persistence ===
+INFO | before restart: target issue ISS0013, feedback status 200, reports status 200, analytics status 200
+PASS | restart persistence: health 200, old token 401, issue ISS0013, feedback, reports, analytics and all data file hashes retained
+FINAL RESULT: PASS

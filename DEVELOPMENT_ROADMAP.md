@@ -76,7 +76,7 @@ Work strictly in phase order. A phase may not start until the previous phase's e
 
 **Exit gate:** unauthenticated 401; wrong role 403; student cannot read another student's issue; console menu demonstrated.
 
-**P3 verification (2026-11-27):** `javac --release 17 -Xlint:all` is clean and `node --check` passes for `frontend/js/api.js`, `frontend/js/auth.js` and `frontend/js/app.js`. A 35-check HTTP run against the running server passed with zero failures (evidence: `docs/evidence/P3_http_output.txt`): registration returns 201/`STU0003` and 409 on duplicate email with `field:"email"`; passwords are hashed in `users.txt`; login returns a token, role and dashboard route and rejects wrong passwords/inactive accounts with a generic 401; missing or revoked tokens return 401; profile PUT persists; admin user list omits password hash and salt; 400/401/403/404/405 error envelopes map correctly; student-owned, assigned-staff and admin issue reads follow the ownership rule while another student's issue returns 403; `/login.html`, `/register.html` and the auth JavaScript load as static files; a restart invalidates old tokens while users and issues reload. The Scanner menu sign-in, current user, own-issues and sign-out actions passed with evidence at `docs/evidence/P3_console_output.txt`. Role dashboards and the issue mutation endpoints remain P4/P7 work.
+**P3 verification (2026-11-27):** `javac --release 17 -Xlint:all` is clean and `node --check` passes for `frontend/js/api.js`, `frontend/js/auth.js` and `frontend/js/app.js`. A 35-check HTTP run against the running server passed with zero failures (evidence: `docs/evidence/P3_http_output.txt`): registration returns 201/`STU0003` and 409 on duplicate email with `field:"email"`; passwords are hashed in `users.txt`; login returns a token, role and dashboard route and rejects wrong passwords/inactive accounts with a generic 401; missing or revoked tokens return 401; profile PUT persists; admin user list omits password hash and salt; 400/401/403/404/405 error envelopes map correctly; student-owned, assigned-staff and admin issue reads follow the ownership rule while another student's issue returns 403; `/login.html`, `/register.html` and the auth JavaScript load as static files; a restart invalidates old tokens while users and issues reload. The Scanner menu sign-in, current user, own-issues and sign-out actions passed with evidence at `docs/evidence/P3_console_output.txt`. The issue mutation endpoints followed in P4 and the role dashboards in P7; both are now complete.
 
 ## 6. P4 — Issue lifecycle
 
@@ -125,23 +125,50 @@ Work strictly in phase order. A phase may not start until the previous phase's e
 
 **Exit gate:** report `.txt` appears in `reports/` with correct counts and survives restart.
 
-**P6 verification (2026-11-27):** `javac --release 17 -Xlint:all` is clean, and a 31-check HTTP run passed with zero failures (`docs/evidence/P6_http_output.txt`). Twelve seeded issues produced exact analytics counts by status, category and priority, and role guards/wrong-method checks returned 403/405. All three report types saved files with unique D-14 names; the issue report contained the tabular count sections and issue list, the analytics report contained the same counts, and the `ai-summary` report used a safe fallback narrative with the blank key and logged one `CAMPUS_SUMMARY|FALLBACK` line without any key material. `../evil` and a missing `reportType` returned 400 with `field:"reportType"`, student report access returned 403, and a rapid repeat report kept a different file name. After driving one issue through assign/accept/resolve, `GET /api/admin/feedback` returned the rating and comment while student access returned 403. Reports, analytics counts and feedback all survived a restart, and sessions were re-authenticated. The P2 harness (30/30), P3 HTTP (35/35), P4 HTTP (50/50) and all P5 runs were re-run afterwards and still pass. P7 role dashboards and P8 packaging/report/video evidence remain.
+**P6 verification (2026-11-27):** `javac --release 17 -Xlint:all` is clean, and a 31-check HTTP run passed with zero failures (`docs/evidence/P6_http_output.txt`). Twelve seeded issues produced exact analytics counts by status, category and priority, and role guards/wrong-method checks returned 403/405. All three report types saved files with unique D-14 names; the issue report contained the tabular count sections and issue list, the analytics report contained the same counts, and the `ai-summary` report used a safe fallback narrative with the blank key and logged one `CAMPUS_SUMMARY|FALLBACK` line without any key material. `../evil` and a missing `reportType` returned 400 with `field:"reportType"`, student report access returned 403, and a rapid repeat report kept a different file name. After driving one issue through assign/accept/resolve, `GET /api/admin/feedback` returned the rating and comment while student access returned 403. Reports, analytics counts and feedback all survived a restart, and sessions were re-authenticated. The P2 harness (30/30), P3 HTTP (35/35), P4 HTTP (50/50) and all P5 runs were re-run afterwards and still pass. P7 role dashboards are now complete; P8 packaging/report/video evidence remains.
 
 ## 9. P7 — Frontend completion
 
+**Status:** complete on 2026-11-28. The user approved the 17-screen plan, the shared
+`ai-results.html` screen, the Staff management vs User management split and the
+client-side-only Active/Completed staff filter.
+
 | Task | Screen group | Test |
 |---|---|---|
-| Landing, sign-in, register | `index.html`, `login.html`, `register.html` | TC-UI-01 |
-| Student dashboard, issues, submit, detail, feedback | `student-*.html`, `submit-issue.html`, `feedback.html` | TC-UI-01, TC-STU-02..06 |
-| Staff dashboard, assigned issues, detail | `staff-*.html` | TC-STF-01..08 |
-| Admin dashboard, issues, users, feedback, reports, AI | `admin-*.html` | TC-ADM-01..10 |
+| Landing, sign-in, register, role redirect | `index.html`, `login.html`, `register.html`, `js/auth.js` | TC-UI-01, TC-UI-04 |
+| Student dashboard, issues, submit, detail, feedback | `student-*.html`, `submit-issue.html`, `feedback.html` | TC-UI-05, TC-STU-02..06 |
+| Staff dashboard, assigned issues, task, completed work | `staff-*.html` | TC-UI-07, TC-STF-01..08 |
+| Admin dashboard, issues, users, staff, feedback, reports, AI | `admin-*.html` | TC-UI-06, TC-UI-08, TC-ADM-01..10 |
+| Shared advisory AI screen | `ai-results.html`, `js/ai.js` | TC-UI-05, TC-AI-08 |
 | Shared `api.js` fetch wrapper + token handling | `js/api.js` | TC-SEC-01 |
-| Design tokens, responsive CSS, accessibility | `css/styles.css` | TC-UI-02 |
-| Loading/empty/error/fallback states | all pages | TC-UI-03 |
+| Shared shell, route guard and role navigation | `js/app.js` | TC-UI-02, TC-UI-04 |
+| Design tokens, responsive CSS, accessibility | `css/styles.css` | TC-UI-02, TC-UI-09 |
+| Loading/empty/error/fallback/validation states | all pages | TC-UI-03, TC-UI-09 |
 
-**Exit gate:** every role journey completes in the browser with backend-driven data; no business logic in JS.
+**P7 verification (2026-11-28):** `node --check` passed for every frontend JavaScript file
+and `javac --release 17 -Xlint:all` exited 0 with no warnings. A 50-check HTTP run passed
+with zero failures (`docs/evidence/P7_http_output.txt`): all 17 screens and seven script
+assets serve as 200 HTML/JavaScript, encoded static traversal is rejected, login returns
+the three documented dashboard routes, protected routes still require a token, and the
+full submit → triage → assign → accept → progress → action → resolve → feedback →
+feedback-review chain works through the same endpoints as the API harnesses. Browser
+verification covered student validation and AI fallback, issue `ISS0002` submission and
+detail/history, shared AI results, My issues filter/clear, duplicate feedback 409,
+staff login and Active/Completed filter, admin triage/priority/assignment with AI fallback,
+staff acceptance/progress/action/resolution, feedback review, user and staff management
+(including a new `STF0003`), report generation and AI insights fallback. Screenshots are
+in `docs/evidence/P7_*.png`. P7 added no backend endpoint, no AI provider key and no
+frontend authorization decision; the only late code fix was the client-side `PAGES`
+entry for `ai-results.html` and immediate display of saved staff progress/action notes.
+
+**Exit gate:** every role journey completes in the browser with backend-driven data; no
+business logic or authorization decision in JS; backend ownership and transition rules
+still apply. Achieved on 2026-11-28. P8 packaging, report and video evidence remains.
 
 ## 10. P8 — Test, fix, package
+
+**Status:** not started. P7 is complete and documented; P8 requires explicit user
+approval before work begins.
 
 | Task | Output | Test |
 |---|---|---|
