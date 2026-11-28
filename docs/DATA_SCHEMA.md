@@ -303,14 +303,14 @@ Format: `key=value`, one per line, lines starting `#` ignored.
 
 ```
 apiKey=YOUR_REAL_KEY_HERE
-aiEndpoint=https://provider.example/v1/chat/completions
-aiModel=MODEL_NAME
+aiEndpoint=https://generativelanguage.googleapis.com/v1beta/openai/chat/completions
+aiModel=gemini-3.5-flash-lite
 serverPort=8080
 dataDir=data
 requestTimeoutMs=10000
 ```
 
-`config.example.txt` is identical but with `apiKey=YOUR_API_KEY_HERE`. Real `config.txt` is gitignored (D-07). A missing `config.txt` is not an error: `AppConfig` uses `serverPort=8080`, `dataDir=data`, the default timeout and a blank `apiKey`, logs an INFO line, and the app starts with AI fallback behaviour.
+`config.example.txt` is identical but with `apiKey=YOUR_API_KEY_HERE`; the endpoint and model are the non-secret D-06 Gemini defaults. Real `config.txt` is gitignored (D-07). A missing `config.txt` is not an error: `AppConfig` uses `serverPort=8080`, `dataDir=data`, the default timeout and a blank `apiKey`, logs an INFO line, and the app starts with AI fallback behaviour.
 
 ### 8.10 Generated reports
 

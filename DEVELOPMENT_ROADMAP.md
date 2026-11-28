@@ -112,7 +112,7 @@ Work strictly in phase order. A phase may not start until the previous phase's e
 
 **Exit gate:** all six AI generation features produce logged replies when configured; with `apiKey=` blank, fallback shown and submit/view/assign still work.
 
-**P5 verification (2026-11-27):** `javac --release 17 -Xlint:all` is clean. A 9-check extraction harness (`docs/evidence/P5_ai_extract_output.txt`) confirmed the manual JSON parser handles flat `text`/`content`, nested `output`, nested `choices`, raw text, escaped newlines, unrecognised JSON, empty and null bodies without a library. With no `config.txt`, a 25-check HTTP run (`docs/evidence/P5_fallback_output.txt`) showed all six endpoints returning HTTP 200 with `aiAvailable:false`, an empty `reply`, an empty `analysisId`, `advisory:true` and the documented fallback message; a student calling the admin-only priority endpoint got 403, a `GET` got 405, a blank description was rejected before any AI call, the 11th request in a fresh session got 429 `RATE_LIMITED`, issue/admin analysis reads enforced ownership, 16 FALLBACK lines were logged with no key, and submit/review/assign plus a restart still worked. A 15-check success run (`docs/evidence/P5_success_output.txt`) used a **local mock provider and a placeholder key** (D-06; no real credential) to verify all six features return logged replies with `analysisId`, stored prompts stay ≤4000 characters, issue and admin history list the analyses, and an AI suggestion of `CRITICAL` left the stored priority at `HIGH`. A 7-check fault run (`docs/evidence/P5_provider_fault_output.txt`) covered an unreachable endpoint, HTTP 500, an empty body and JSON with no extractable text; each returned the documented 200 fallback and a `FALLBACK` log line with no key. The P2 harness (30/30), P3 HTTP (35/35) and P4 HTTP (50/50) were re-run afterwards and still pass. Real-provider verification remains blocked until the evaluator supplies a local `config.txt` key.
+**P5 verification (2026-11-27):** `javac --release 17 -Xlint:all` is clean. A 9-check extraction harness (`docs/evidence/P5_ai_extract_output.txt`) confirmed the manual JSON parser handles flat `text`/`content`, nested `output`, nested `choices`, raw text, escaped newlines, unrecognised JSON, empty and null bodies without a library. With no `config.txt`, a 25-check HTTP run (`docs/evidence/P5_fallback_output.txt`) showed all six endpoints returning HTTP 200 with `aiAvailable:false`, an empty `reply`, an empty `analysisId`, `advisory:true` and the documented fallback message; a student calling the admin-only priority endpoint got 403, a `GET` got 405, a blank description was rejected before any AI call, the 11th request in a fresh session got 429 `RATE_LIMITED`, issue/admin analysis reads enforced ownership, 16 FALLBACK lines were logged with no key, and submit/review/assign plus a restart still worked. A 15-check success run (`docs/evidence/P5_success_output.txt`) used a **local mock provider and a placeholder key** (D-06; no real credential) to verify all six features return logged replies with `analysisId`, stored prompts stay ≤4000 characters, issue and admin history list the analyses, and an AI suggestion of `CRITICAL` left the stored priority at `HIGH`. A 7-check fault run (`docs/evidence/P5_provider_fault_output.txt`) covered an unreachable endpoint, HTTP 500, an empty body and JSON with no extractable text; each returned the documented 200 fallback and a `FALLBACK` log line with no key. The P2 harness (30/30), P3 HTTP (35/35) and P4 HTTP (50/50) were re-run afterwards and still pass. At the end of P5, real-provider verification remained blocked; the approved P8 run later passed with a local Gemini key (§10).
 
 ## 8. P6 — Reports, analytics and feedback
 
@@ -125,7 +125,7 @@ Work strictly in phase order. A phase may not start until the previous phase's e
 
 **Exit gate:** report `.txt` appears in `reports/` with correct counts and survives restart.
 
-**P6 verification (2026-11-27):** `javac --release 17 -Xlint:all` is clean, and a 31-check HTTP run passed with zero failures (`docs/evidence/P6_http_output.txt`). Twelve seeded issues produced exact analytics counts by status, category and priority, and role guards/wrong-method checks returned 403/405. All three report types saved files with unique D-14 names; the issue report contained the tabular count sections and issue list, the analytics report contained the same counts, and the `ai-summary` report used a safe fallback narrative with the blank key and logged one `CAMPUS_SUMMARY|FALLBACK` line without any key material. `../evil` and a missing `reportType` returned 400 with `field:"reportType"`, student report access returned 403, and a rapid repeat report kept a different file name. After driving one issue through assign/accept/resolve, `GET /api/admin/feedback` returned the rating and comment while student access returned 403. Reports, analytics counts and feedback all survived a restart, and sessions were re-authenticated. The P2 harness (30/30), P3 HTTP (35/35), P4 HTTP (50/50) and all P5 runs were re-run afterwards and still pass. P7 role dashboards are now complete; P8 packaging/report/video evidence remains.
+**P6 verification (2026-11-27):** `javac --release 17 -Xlint:all` is clean, and a 31-check HTTP run passed with zero failures (`docs/evidence/P6_http_output.txt`). Twelve seeded issues produced exact analytics counts by status, category and priority, and role guards/wrong-method checks returned 403/405. All three report types saved files with unique D-14 names; the issue report contained the tabular count sections and issue list, the analytics report contained the same counts, and the `ai-summary` report used a safe fallback narrative with the blank key and logged one `CAMPUS_SUMMARY|FALLBACK` line without any key material. `../evil` and a missing `reportType` returned 400 with `field:"reportType"`, student report access returned 403, and a rapid repeat report kept a different file name. After driving one issue through assign/accept/resolve, `GET /api/admin/feedback` returned the rating and comment while student access returned 403. Reports, analytics counts and feedback all survived a restart, and sessions were re-authenticated. The P2 harness (30/30), P3 HTTP (35/35), P4 HTTP (50/50) and all P5 runs were re-run afterwards and still pass. P7 role dashboards are now complete; P8 real-provider AI verification later passed with Gemini, while ZIP/report/video were excluded by the user.
 
 ## 9. P7 — Frontend completion
 
@@ -163,24 +163,29 @@ entry for `ai-results.html` and immediate display of saved staff progress/action
 
 **Exit gate:** every role journey completes in the browser with backend-driven data; no
 business logic or authorization decision in JS; backend ownership and transition rules
-still apply. Achieved on 2026-11-28. P8 packaging, report and video evidence remains.
+still apply. Achieved on 2026-11-28. P8 real-provider AI verification later passed with local Gemini; ZIP, report and video were excluded by the user.
 
 ## 10. P8 — Test, fix, package
 
-**Status:** not started. P7 is complete and documented; P8 requires explicit user
-approval before work begins.
+**Status:** complete for the user-approved limited scope on 2026-11-28. The user
+approved P8 but explicitly excluded the submission ZIP, FOP report, video link/MP4,
+Q7 details and Q9 platform. The completed work is real-provider AI success verification
+with a local evaluator-supplied `config.txt`; the user subsequently approved Gemini free
+tier with model `gemini-3.5-flash-lite` as D-06, and no real key is committed.
 
 | Task | Output | Test |
 |---|---|---|
-| Run full test plan | Signed result table | All TC IDs |
-| Clean build with `-Xlint:all` | Build log | TC-REG-02 |
-| Restart and backup verification | Screenshots + files | TC-REG-01 |
-| Remove real key from working tree | Git grep result | TC-SEC-04 |
-| Create submission ZIP | `G<No>_T2_CampusCare.zip` | Checklist |
-| Fill FOP report Part B | `.docx/.pdf` | FOP §5 |
-| Record 5–7 min video | MP4/link | FOP §6 |
+| Prepare redacted real-provider verification | `tools/verify-real-ai.ps1`, `docs/REAL_AI_VERIFICATION.md` | TC-AI-01..07, TC-AI-09 |
+| Clean build with `-Xlint:all` | Build log in redacted evidence | TC-REG-02 |
+| Restart persistence after real AI calls | Redacted evidence | TC-FIO-02 |
+| Remove real key from working tree | Git grep and evidence redaction check | TC-SEC-04 |
+| Submission ZIP / FOP report / video | Not requested in current scope | Deferred by user |
 
-**Exit gate:** all tests pass; ZIP, report and video ready.
+**Exit gate for approved scope:** passed on 2026-11-28. Real-provider success was verified
+with a local free-tier key, no key was committed, and all P0–P7 harnesses remain green.
+Redacted evidence: `docs/evidence/P8_real_ai_output.txt` (`FINAL RESULT: PASS`, 21/21
+checks). The original full-deliverable exit gate remains documented but out of scope by
+user direction.
 
 ## 11. Suggested week-by-week allocation (four members)
 

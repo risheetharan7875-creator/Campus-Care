@@ -124,7 +124,7 @@ Authorization is enforced in the Java backend; UI hiding is not security.
 
 ## 10. AI setup
 
-1. Get a chat-completions-style endpoint and key (ILMUCode recommended by brief).
+1. Get a Gemini free-tier key (D-06); ILMUCode remains only a brief recommendation.
 2. Set `aiEndpoint`, `aiModel`, `apiKey` in local `config.txt`.
 3. Start app and use AI buttons. Replies appear with “Advisory only” and are appended to `data/ai_log.txt`.
 4. To test fallback, blank the key or disconnect internet; the app remains usable.

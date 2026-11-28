@@ -41,7 +41,7 @@ CampusCare/
 ├── DEVELOPMENT_ROADMAP.md, DECISIONS_AND_CONSTRAINTS.md, FULL_CHAT_HISTORY.md,
 ├── docs/ (PRD, DESIGN_SYSTEM, SECURITY_CHECKLIST, API_SPEC, DATA_SCHEMA,
 │          TEST_PLAN, DEPLOYMENT_GUIDE, README)
-├── config.example.txt        # committed, placeholders only
+├── config.example.txt        # committed; placeholder key, D-06 Gemini endpoint/model defaults
 ├── config.txt                # gitignored, real values supplied by evaluator
 ├── .gitignore                # ignores config.txt, data backups, build output
 ├── src/main/java/campuscare/

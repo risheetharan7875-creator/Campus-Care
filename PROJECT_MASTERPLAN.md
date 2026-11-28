@@ -104,3 +104,10 @@ Per FOP template Part A §5–6:
 3. 5–7 minute video covering introduction, code walkthrough, implementation, live demo, output files/restart, deliberate invalid input and individual contributions.
 
 Documentation in this repository supplies the evidence targets for all three deliverables.
+
+**Current scope note (2026-11-28):** the user narrowed P8 to real-provider AI success
+verification only. The three deliverables above remain documented blueprint requirements
+but are not being produced in this P8 work phase; see `DEVELOPMENT_ROADMAP.md` §10. The
+limited real-provider verification was completed on 2026-11-28 with a local free-tier
+Gemini key and redacted evidence. The user subsequently approved Gemini free tier with
+`gemini-3.5-flash-lite` as D-06; that result does not create the ZIP, report or video.

@@ -1,10 +1,10 @@
 # DECISIONS_AND_CONSTRAINTS.md — CampusCare
 
-This file records every architecture/project decision, its source and its approval status. It is the canonical registry referenced by all other documents. `CONFIRMED` means the value came directly from the user brief or the FOP template. `APPROVED` means the team recommended it and the user accepted it on 2026-11-27. `OPEN` means a decision is still required.
+This file records every architecture/project decision, its source and its approval status. It is the canonical registry referenced by all other documents. `CONFIRMED` means the value came directly from the user brief or the FOP template. `APPROVED` means the team recommended it and the user accepted it on 2026-11-27. `OPEN` means a decision is still required. D-06 was later changed by explicit user approval on 2026-11-28; see §1 and §2.4.
 
 ## Approval record
 
-The user gave blanket approval on 2026-11-27. All recommended defaults in this registry are now accepted for implementation, including D-02, D-05, D-06, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15 and D-16. Q1–Q6 and Q10 are accepted with their recommended defaults. Q7 (group/matric/date details), Q8 (text of the image-only AI PDF) and Q9 (video platform) remain deferred and do not block code. A real AI key must still be supplied locally by the evaluator; never commit it.
+The user gave blanket approval on 2026-11-27. All recommended defaults in this registry are now accepted for implementation, including D-02, D-05, D-06, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15 and D-16. Q1–Q6 and Q10 are accepted with their recommended defaults. Q7 (group/matric/date details), Q8 (text of the image-only AI PDF) and Q9 (video platform) remain deferred and do not block code. On 2026-11-28 the user explicitly approved changing D-06 from its placeholder state to Gemini free tier with model `gemini-3.5-flash-lite`, following a successful redacted real-provider verification. The real AI key remains local-only in gitignored `config.txt`; never commit it.
 
 ## 1. Canonical registry
 
@@ -15,7 +15,7 @@ The user gave blanket approval on 2026-11-27. All recommended defaults in this r
 | D-03 | Frontend is HTML5 + CSS3 + vanilla JavaScript only. No React/Tailwind/other framework or CDN. | CONFIRMED | User explicitly prohibited introducing frameworks without approval. |
 | D-04 | Backend uses built-in `HttpServer`; no Spring Boot, servlet container or database. | CONFIRMED | User technology stack and FOP restrictions. |
 | D-05 | Array capacities: users 200, issues 500, history 2,000, feedback 500, AI analyses 1,000, maintenance records 500, sessions 50. | APPROVED | Needed for bounded plain arrays; must be documented and tested for limits. |
-| D-06 | AI provider, model and endpoint are read from `config.txt`; no real provider/key is chosen in documentation. ILMUCode is recommended by the brief but not assumed. | APPROVED placeholder; real key local | User approved generic placeholders on 2026-11-27; evaluator supplies the key locally. |
+| D-06 | Selected AI provider is **Gemini free tier**, model `gemini-3.5-flash-lite`, using the OpenAI-compatible endpoint `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`. Provider, endpoint and model are read from `config.txt`; the key stays local-only. ILMUCode remains a brief recommendation only. | APPROVED 2026-11-28; real key local | User explicitly selected Gemini after the free-tier real-provider verification passed; no key was committed. |
 | D-07 | Real API key lives only in gitignored `config.txt`; commit only `config.example.txt`. | CONFIRMED | Explicit AI requirement. |
 | D-08 | Server listens on `http://localhost:8080` by default; port configurable in `config.txt`. | APPROVED | Local hackathon demo default. |
 | D-09 | Sessions expire after 30 minutes of inactivity; AI endpoints limited to 10 requests per session per 10-minute window. | APPROVED | Security and cost control without collections. |
@@ -53,8 +53,8 @@ The user gave blanket approval on 2026-11-27. All recommended defaults in this r
 
 ### 2.4 AI provider recommendation vs no invented credentials
 
-- ILMUCode is recommended, but no key or endpoint was supplied.
-- **Resolution:** Provider/model/endpoint are configuration values with placeholders; evaluator supplies real values (D-06, D-07).
+- ILMUCode is recommended by the brief, but no ILMUCode key or endpoint was supplied.
+- **Resolution:** Generic placeholders were used during P0–P7. On 2026-11-28 the user explicitly approved Gemini free tier with `gemini-3.5-flash-lite` and its OpenAI-compatible endpoint as the selected provider/model (D-06); the key remains local-only (D-07).
 
 ### 2.5 “Optional” OOP/exceptions vs later mandatory list
 
@@ -82,7 +82,7 @@ Q1–Q6 and Q10 were accepted with the recommended defaults on 2026-11-27. Q7–
 | Q1 | Approve D-12: use the Stitch design tokens as the official visual design, and ignore its Tailwind markup? | Accepted — keep tokens as reference, rebuild in vanilla CSS. |
 | Q2 | Confirm D-10 priority values `LOW/MEDIUM/HIGH/CRITICAL`. | Accepted — use them. |
 | Q3 | Confirm D-05 capacities and D-08/D-09 runtime limits. | Accepted — use proposed values. |
-| Q4 | Choose/confirm the AI provider endpoint and model name for `config.example.txt` (no real key). | Accepted — generic placeholder endpoint and `MODEL_NAME`. |
+| Q4 | Choose/confirm the AI provider endpoint and model name for `config.example.txt` (no real key). | Accepted — originally generic placeholders; updated 2026-11-28 to the Gemini free-tier endpoint and `gemini-3.5-flash-lite` with the key still a placeholder. |
 | Q5 | Confirm D-13 that sessions are intentionally lost on restart. | Accepted — yes. |
 | Q6 | Confirm D-02 Java 17 as the compile target. | Accepted — Java 17. |
 | Q7 | Confirm group/matric details and submission date for the FOP report cover page. | Deferred — leave placeholders; do not invent. |
@@ -101,3 +101,5 @@ If any decision in this registry changes, update in the same commit:
 - `docs/API_SPEC.md` (endpoints/validation)
 - `docs/TEST_PLAN.md` (test IDs)
 - `docs/DEPLOYMENT_GUIDE.md` (configuration)
+- `config.example.txt` (non-secret endpoint/model values)
+- `docs/REAL_AI_VERIFICATION.md` (verification runbook)

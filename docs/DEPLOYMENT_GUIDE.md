@@ -40,8 +40,8 @@ Edit `config.txt`:
 
 ```
 apiKey=YOUR_REAL_KEY_HERE
-aiEndpoint=https://provider.example/v1/chat/completions
-aiModel=MODEL_NAME
+aiEndpoint=https://generativelanguage.googleapis.com/v1beta/openai/chat/completions
+aiModel=gemini-3.5-flash-lite
 serverPort=8080
 dataDir=data
 requestTimeoutMs=10000
@@ -63,7 +63,7 @@ If `config.txt` is absent, `AppConfig` uses port 8080, `dataDir=data`, a blank k
 
 ### 3.2 API key instructions for the evaluator
 
-1. Obtain a key from any supported chat-completions-style provider (ILMUCode is recommended by the brief for sponsored credits).
+1. Obtain a Gemini free-tier API key for the D-06 endpoint and model above (ILMUCode remains only a brief recommendation).
 2. Put the key **only** in `config.txt` on your local machine.
 3. Verify `config.txt` is ignored: `git status --short` must not list it.
 4. If no key is available, leave `apiKey=` blank. The app still starts; AI features show the fallback banner and all other features work.
@@ -79,6 +79,9 @@ If `config.txt` is absent, `AppConfig` uses port 8080, `dataDir=data`, a blank k
 | `serverPort` | No | HTTP port | 8080 |
 | `dataDir` | No | Folder for `.txt` data | data |
 | `requestTimeoutMs` | No | AI connection/read timeout | 10000 |
+
+The tracked `config.example.txt` supplies the non-secret D-06 Gemini endpoint and
+`gemini-3.5-flash-lite`; only the key is filled locally in gitignored `config.txt`.
 
 ## 4. Compilation
 
@@ -165,6 +168,10 @@ Replace `G01` with the actual group number.
 7. Fill FOP report Part B using evidence paths from docs.
 8. Record 5–7 minute video per FOP §6.
 9. Tag release in Git (e.g., `v1.0-submission`).
+
+These release steps remain the reference procedure. On 2026-11-28 the user excluded ZIP,
+report and video work from the current P8 scope; see `DEVELOPMENT_ROADMAP.md` §10 and
+`docs/REAL_AI_VERIFICATION.md` for the completed real-provider AI verification result.
 
 ## 9. Rollback
 

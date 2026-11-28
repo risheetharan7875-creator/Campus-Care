@@ -354,7 +354,7 @@ REJECTED    -> (none)
 
 - All AI endpoints call `AIHelper.ask(String prompt)` once per request. No other class opens an AI HTTP connection.
 - Prompt is built from the minimum fields shown in §6.6/§6.7 and never contains credentials or personal profile data.
-- `AIHelper` reads `apiKey`, `aiEndpoint`, `aiModel` from `config.txt` via `AppConfig`.
+- `AIHelper` reads `apiKey`, `aiEndpoint`, `aiModel` from `config.txt` via `AppConfig`; D-06 selects the Gemini free-tier OpenAI-compatible endpoint and `gemini-3.5-flash-lite` as the documented non-secret defaults.
 - Request JSON is built with `String` methods; response text extracted by trying `"text"`, `"content"`, `"output"`, `"choices"`, then raw body.
 - On success: store `AIAnalysis`, append to `data/ai_log.txt`, return `aiAvailable:true` with the reply and `analysisId`.
 - On `AIServiceException` (missing key, network failure, non-2xx, empty reply): append a `FALLBACK` log line, return HTTP 200 `aiAvailable:false` with `reply:""`, `analysisId:""` and the clear message. No analysis row is stored on fallback. Other endpoints continue to work.

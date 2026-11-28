@@ -16,9 +16,11 @@ Verify that every mandatory academic requirement and every CampusCare feature wo
 | Config for fallback tests | `config.txt` with `apiKey=` blank, or network disabled |
 | Data reset | Delete `data/*.txt`, `data/backup/*`, `reports/*` before a clean run |
 
-D-06 remains a placeholder/mock decision. All local success evidence was produced with a
-blank key and a local mock response; real-provider success verification is deferred until
-an evaluator supplies a local `config.txt`. Never commit that file.
+D-06 selects Gemini free tier with model `gemini-3.5-flash-lite`, approved by the user
+on 2026-11-28. P5 success evidence remains the historical local-mock proof; fallback
+evidence used a blank key and provider faults. P8 real-provider success used the
+evaluator's local Gemini key in gitignored `config.txt` and the redacted runbook in
+`docs/REAL_AI_VERIFICATION.md`. Never commit that file.
 
 Fictional test accounts (never real data):
 
@@ -269,7 +271,7 @@ Fictional issue: `ISS0001` — “Lamp out in Block A corridor”, Electrical, B
 | TC-API-04 | 2026-11-27 | OpenCode agent | Pass | `docs/evidence/P4_http_output.txt` | Wrong methods on staff action and admin list returned 405. |
 | TC-SEC-02 | 2026-11-27 | OpenCode agent | Pass | `docs/evidence/P4_http_output.txt` | Second student denied 403 for detail and feedback on another owner's issue. |
 | TC-FIO-02 | 2026-11-27 | OpenCode agent | Pass | `docs/evidence/P4_http_output.txt` | Work history and issue history reloaded after restart; old token 401. |
-| TC-AI-01 | 2026-11-27 | OpenCode agent | Pass | `docs/evidence/P5_success_output.txt` | Category returned `Electrical`, `aiAvailable:true`, `advisory:true`, `analysisId`; local mock provider, no real key (D-06). |
+| TC-AI-01 | 2026-11-27 | OpenCode agent | Pass | `docs/evidence/P5_success_output.txt` | Category returned `Electrical`, `aiAvailable:true`, `advisory:true`, `analysisId`; historical local mock provider, no real key (D-06 was later set to Gemini). |
 | TC-AI-01b | 2026-11-27 | OpenCode agent | Pass | `docs/evidence/P5_ai_extract_output.txt` | 9/9 checks: flat, nested `output`, nested `choices`, raw, escaped, empty and null bodies. |
 | TC-AI-02 | 2026-11-27 | OpenCode agent | Pass | `docs/evidence/P5_success_output.txt` | Priority suggestion returned `CRITICAL` with `analysisId`. |
 | TC-AI-03 | 2026-11-27 | OpenCode agent | Pass | `docs/evidence/P5_success_output.txt` | 2000-char description summarised; all stored prompts ≤4000 characters. |
@@ -296,6 +298,17 @@ Fictional issue: `ISS0001` — “Lamp out in Block A corridor”, Electrical, B
 | TC-UI-07 | 2026-11-28 | OpenCode agent | Pass | `docs/evidence/P7_staff_task_resolved.png`; browser session | Accept, progress, action and resolve worked; notes appeared immediately; `IN_PROGRESS → RESOLVED` recorded; Completed filter showed only `RESOLVED` rows. |
 | TC-UI-08 | 2026-11-28 | OpenCode agent | Pass | `docs/evidence/P7_admin_users.png`, `P7_admin_staff.png`, `P7_admin_reports.png`, `P7_admin_ai.png`, `P7_admin_feedback.png` | User/staff lists and staff create (including digit-in-name rejection) worked; analytics report saved to a unique D-14 file; AI fallback and both feedback rows visible. |
 | TC-UI-09 | 2026-11-28 | OpenCode agent | Pass | `docs/evidence/P7_http_output.txt`; `node --check` and source scans | 17 screens, shared shell and shared AI page served; responsive/error states and validation mirror verified; prohibited collections and JS business-rule scan clean. |
+| TC-AI-01..07, TC-AI-09 | 2026-11-28 | OpenCode agent | Pass | `docs/evidence/P8_real_ai_output.txt` | Real-provider success with a local free-tier key: 21/21 checks, six `OK` log lines, six stored analyses, unchanged administrator `HIGH` priority, restart retention and no credential material in evidence. |
+
+### 15.1 Conditional real-provider execution
+
+TC-AI-01..07 and TC-AI-09 are conditionally repeated against a real provider using the
+local `config.txt`. This does not replace the P5 mock-success evidence; it adds the
+real-provider success path required by D-06. The run is described in
+`docs/REAL_AI_VERIFICATION.md` and writes redacted evidence to
+`docs/evidence/P8_real_ai_output.txt`. On 2026-11-28 an evaluator-supplied local free-tier
+Gemini key produced `FINAL RESULT: PASS` (21/21 checks). The key was never committed, and
+the user subsequently approved Gemini free tier and `gemini-3.5-flash-lite` as D-06.
 
 ## 16. Definition of done
 

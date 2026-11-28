@@ -1,0 +1,39 @@
+﻿CampusCare real-provider AI verification - 2026-11-28 09:29:36
+=== Configuration safety ===
+PASS | TC-FIO-05 - local config has non-placeholder key, model and non-local endpoint; values withheld
+PASS | TC-SEC-04 - config.txt is untracked and ignored
+PASS | TC-SEC-04 - no real-key pattern in tracked source, docs or tools
+=== Clean build ===
+PASS | TC-REG-02 - javac --release 17 -Xlint:all clean with no warnings
+=== Isolated local run ===
+PASS | isolated run directory seeded with fictional accounts only
+PASS | TC-AUTH-02 - student login=200 admin login=200
+PASS | TC-STU-02 - test issue created: ISS0001
+PASS | TC-ADM-05 - administrator set HIGH before any advisory AI call
+=== Real-provider AI calls ===
+PASS | TC-AI-01 - reply: Electrical; analysisId shape: True
+PASS | TC-AI-01-value - reply contains a documented category
+PASS | TC-AI-02 - reply: LOW; analysisId shape: True
+PASS | TC-AI-02-value - reply contains a documented priority
+PASS | TC-AI-03 - reply: Corridor light failure for AI verification.; analysisId shape: True
+PASS | TC-AI-04 - reply: NONE; analysisId shape: True
+PASS | TC-AI-04-advisory - duplicate advice did not merge or create issues
+PASS | TC-AI-07-insights - reply: Based on the single issue provided (ISS0001: Corridor light failure for AI verification | ...; analysisId shape: True
+PASS | TC-AI-07-campus - reply: **Campus-Wide Issue Summary:**
+
+* **ISS0001:** Corridor light failure requiring electrical...; analysisId shape: True
+PROCESS | server exited=False; health status=200 body={"status":"OK","project":"CampusCare"}
+PASS | TC-AI-06 - detail status=200 priority='HIGH' body={"issueId":"ISS0001","reporterId":"STU0001","title":"Corridor light failure for AI verification","description":"Level two corridor lights have been out for thre...
+=== Stored analysis and audit evidence ===
+ANALYSIS FILE LINES=6; API IDS=6
+PASS | TC-AI-07-history - history status=200 rows=6 body=[{"analysisId":"AI0001","issueId":"ISS0001","requestedBy":"STU0001","feature":"CATEGORY","prompt":"You are a campus maintenance assistant. Choose exactly one ca...
+PASS | TC-AI-09 - ai_log.txt OK=6 FALLBACK=0 with no credential material
+=== Restart persistence ===
+PASS | TC-SEC-01 - old token status=401 body={"error":{"code":"AUTH_REQUIRED","message":"Your session has expired. Please sign in again."}}
+PASS | TC-FIO-02 - restart history status=200 rows=6 body=[{"analysisId":"AI0001","issueId":"ISS0001","requestedBy":"STU0001","feature":"CATEGORY","prompt":"You are a campus main...
+SERVER TAIL server.out:
+config.txt loaded
+CampusCare is running at http://127.0.0.1:8080/
+PASS | temporary local config copy removed from build/real_ai_run
+TOTAL PASSED=21 FAILED=0
+FINAL RESULT: PASS

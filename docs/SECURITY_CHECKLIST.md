@@ -59,7 +59,7 @@ Use this checklist before every release and during code review. Every unchecked 
 ## 6. Secret management
 
 - [ ] `config.txt` is listed in `.gitignore` before first commit.
-- [ ] Only `config.example.txt` is committed, with `apiKey=YOUR_API_KEY_HERE`.
+- [ ] Only `config.example.txt` is committed, with `apiKey=YOUR_API_KEY_HERE` and non-secret D-06 Gemini endpoint/model defaults.
 - [ ] `git grep -i "api[_-]?key"` finds no real key in tracked source.
 - [ ] No credential appears in screenshots, report or video.
 - [ ] Evaluator instructions explain how to create `config.txt` locally.
@@ -71,7 +71,7 @@ Use this checklist before every release and during code review. Every unchecked 
 - [ ] Blank/missing/whitespace key causes `AIServiceException` on AI requests.
 - [ ] API key sent only as HTTP header to the configured AI endpoint over HTTPS.
 - [ ] Key never written to `ai_log.txt`, `server.log`, API responses or GUI.
-- [ ] Endpoint/model configurable; provider choice not hardcoded in business logic.
+- [ ] D-06 Gemini endpoint/model are configurable defaults; provider choice is not hardcoded in business logic.
 - [ ] Test IDs: TC-AI-08, TC-SEC-04.
 
 ## 8. Input validation

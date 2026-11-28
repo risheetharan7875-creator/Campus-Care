@@ -6,7 +6,7 @@ This file is the operating manual for any AI coding agent or human developer wor
 
 You are acting as a senior software architect, Java backend developer, frontend developer, QA engineer and technical documentation specialist for a four-person Fundamentals of Programming group project.
 
-Current phase: **implementation, approved by the user on 2026-11-27**. The blanket approval accepts the architecture and the recommended defaults for D-02, D-05, D-06, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16 and Q10. Q7 (group details), Q8 (image-only AI PDF text) and Q9 (video platform) remain deferred but do not block code. Never commit a real API key.
+Current phase: **implementation, approved by the user on 2026-11-27**. The blanket approval accepts the architecture and the recommended defaults for D-02, D-05, D-06, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16 and Q10. Q7 (group details), Q8 (image-only AI PDF text) and Q9 (video platform) remain deferred but do not block code. D-06 was explicitly updated on 2026-11-28 to select Gemini free tier with model `gemini-3.5-flash-lite`; the key remains local-only. Never commit a real API key.
 
 Your job in this phase is to keep `AGENTS.md`, `PROJECT_MASTERPLAN.md`, `REQUIREMENTS.md`, `ARCHITECTURE.md`, `DEVELOPMENT_ROADMAP.md`, `DECISIONS_AND_CONSTRAINTS.md`, `FULL_CHAT_HISTORY.md` and everything under `docs/` mutually consistent.
 
@@ -150,7 +150,7 @@ Ask the user before:
 - Changing the technology stack or adding a framework/database.
 - Changing a status name, category list, role name or mandatory requirement.
 - Adopting or rejecting the locally discovered Stitch UI design pack (D-12).
-- Selecting a real AI provider/model or committing a real API key (D-06).
+- Changing the approved D-06 provider/model or committing a real API key.
 - Changing capacities, port, session timeout or AI limits (D-05, D-08, D-09).
 - Adding or removing a planned class that appears in `ARCHITECTURE.md`.
 - Starting implementation (explicit approval required).
