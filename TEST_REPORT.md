@@ -106,6 +106,15 @@ D-22 was withdrawn by the user on 2026-11-28 because card/identity verification 
 unacceptable, so the project is local-only by explicit choice. The prepared artifacts are
 unused. TC-DEP-10 in `docs/TEST_PLAN.md` is intentionally not passed.
 
+### 5.2 User acceptance confirmation (local)
+
+On 2026-11-28, after following the local runbook (`java -cp build campuscare.Main` and
+`http://localhost:8080/`), the user reported: "i have tested the website fully and everything
+is working perfectly and there is no problem actually". This is a user-executed manual
+acceptance statement for the implemented local GUI/API flows; it was not produced by the
+scripted harnesses above. It does not change the local-only decision or remove the documented
+limitations in §6. No cloud resource, public URL or deployment was used.
+
 ---
 
 ## 6. Known issues and limitations
@@ -119,10 +128,10 @@ unused. TC-DEP-10 in `docs/TEST_PLAN.md` is intentionally not passed.
 | Application-record delete loops beyond `SessionManager` | Low | Not exercised in normal flows; array/counter pattern demonstrated elsewhere |
 | Malformed percent in query string | Low | Reproduced, not fixed; documented filters remain validated |
 | Single-threaded `HttpServer` executor can be blocked by a slow AI call | Medium | Known; relevant to public responsiveness, not a correctness failure |
-| No HTTPS, HSTS, CSP, CORS or Referrer-Policy headers in the process | High for public release | Host/CDN must provide TLS and headers; deployment architecture still to be approved |
-| Loopback-only bind and no `PORT`/environment support | High for public release | Deployment-only change required before hosting |
+| No HTTPS, HSTS, CSP, CORS or Referrer-Policy headers in the process | High for public release only | Not applicable to the local-only setup; no public TLS or security headers are claimed |
+| Loopback-only bind and no `PORT` environment support | High for public release only | `bindHost=127.0.0.1` is the approved local default; opt-in `bindHost` exists, but no `PORT` environment override is needed locally |
 | NetBeans compile not executed | Low | Environment has JDK/VS Code layout only; source is plain Java 17 with no dependencies |
-| Four-member UAT not executed | Medium | FOP activity remains to be scheduled by the group |
+| Four-member UAT not executed | Medium | FOP activity remains to be scheduled by the group; single-user local acceptance confirmed in §5.2 |
 
 ---
 
@@ -131,7 +140,7 @@ unused. TC-DEP-10 in `docs/TEST_PLAN.md` is intentionally not passed.
 - Public deployment: **no public URL exists and no deployment was performed**. This report does not claim public availability.
 - Container build/run and TLS certificate issuance: not executed; Docker, shell and Caddy tooling are absent locally.
 - NetBeans IDE build: not executed in this environment.
-- UAT with all four group members: not executed.
+- UAT with all four group members: not executed; single-user local acceptance is recorded in §5.2.
 - Real mobile device emulation: not executed; iframe breakpoint checks were used instead.
 - Student profile GUI, student edit/withdraw, administrator account creation and report download: not implemented, therefore not tested and not claimed.
 - HTTPS/TLS behaviour: not tested because the Java process does not terminate TLS.
@@ -143,6 +152,7 @@ unused. TC-DEP-10 in `docs/TEST_PLAN.md` is intentionally not passed.
 All 119 executed scripted checks passed, compiler output was clean, and the executed browser
 journeys showed no console errors or failed API calls. Four real defects were fixed and
 verified; one low-impact query-string issue and several non-blocking feature gaps remain
-explicitly documented. Deployment research and local artifacts were prepared but the user withdrew D-22 and chose
-a local-only deployment. The application is verified locally only; no public HTTPS evidence
-exists and none is claimed.
+explicitly documented. The user later confirmed a full local end-to-end run with no problems
+(§5.2). Deployment research and local artifacts were prepared but the user withdrew D-22 and
+chose a local-only deployment. The application is verified locally only; no public HTTPS
+evidence exists and none is claimed.
