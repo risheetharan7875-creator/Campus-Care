@@ -1,0 +1,39 @@
+# Local/reversible deployment artifact. Requires explicit user approval before
+# being used against any public host. Secrets come from deploy/deploy.env.
+services:
+  app:
+    build: ..
+    image: campuscare:local
+    working_dir: /app
+    env_file: ./deploy.env
+    environment:
+      BIND_HOST: 0.0.0.0
+      PORT: 8080
+      DATA_DIR: data
+    volumes:
+      # Persistent block volume mounted on the VM at /mnt/campuscare.
+      - ${CAMPUSCARE_STATE_DIR:-/mnt/campuscare}/data:/app/data
+      - ${CAMPUSCARE_STATE_DIR:-/mnt/campuscare}/reports:/app/reports
+    restart: unless-stopped
+    expose:
+      - "8080"
+
+  caddy:
+    image: caddy:2-alpine
+    env_file: ./deploy.env
+    environment:
+      CAMPUSCARE_UPSTREAM: app:8080
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - app
+    restart: unless-stopped
+
+volumes:
+  caddy-data:
+  caddy-config:

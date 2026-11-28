@@ -320,3 +320,74 @@ A test suite is done when:
 - Compiler clean.
 - `REQUIREMENTS.md` traceability updated with evidence.
 - No untested feature is described as working in the FOP report or video.
+
+## 17. Re-audit regression and defect-fix tests (2026-11-28)
+
+These cases were added after the full project audit. Each one was executed against
+a clean `javac --release 17 -Xlint:all` build using isolated data/config directories
+and a controlled fake AI endpoint; no real key was used in the negative tests.
+
+| ID | Area | Scenario | Expected result | Evidence |
+|---|---|---|---|---|
+| TC-FIX-01 | Security / AI | Student A sends `POST /api/ai/summary` with student B's `issueId` | 403 `FORBIDDEN`; no analysis row attributed to A is stored on B's issue; B's own AI request still succeeds | `docs/evidence/PHASE5_fix_verification_output.txt`, `docs/evidence/PHASE4_bug_repro_output.txt` |
+| TC-FIX-02 | Auth | Register with password `" Campus123 "`, then log in with the same spaced password | Registration 201; login 200 because backend trims the password on the verify path; console login trims too | `docs/evidence/PHASE5_fix_verification_output.txt`, `docs/evidence/PHASE4_bug_repro_output.txt` |
+| TC-FIX-03 | Consistency | Administrator reopens a `RESOLVED` issue to `IN_PROGRESS` | Issue status 200; the latest `assignments.txt` record for that issue changes from `COMPLETED` to `ACCEPTED` with cleared completion fields | `docs/evidence/PHASE5_fix_verification_output.txt`, `docs/evidence/PHASE4_status_repro_output.txt` |
+| TC-FIX-04 | Assignment | Try to reassign an `IN_PROGRESS` issue to a staff member already at `maxConcurrent` | 400 validation error; the original active assignment stays `ACCEPTED` and is never changed to `REASSIGNED` | `docs/evidence/PHASE5_fix_verification_output.txt` |
+| TC-FIX-05 | AI resilience | A successful AI reply cannot be stored (storage failure) | The API still returns the advisory reply with `aiAvailable:true`; the failure is logged to `data/server.log` and does not crash the request | Source review of `ApiRouter.storeSuccessfulAnalysis`; failure variant exercised in `docs/evidence/PHASE4_ai_failures_output.txt` |
+
+### 17.1 Recorded re-audit execution totals
+
+All runs below were executed on 2026-11-28 after the fixes, with compiler exit 0 and
+no warnings.
+
+| Harness | Checks | Result | Evidence |
+|---|---|---|---|
+| Full API + persistence + security harness | 54 | 54 passed / 0 failed | `docs/evidence/PHASE4_api_output.txt` |
+| Scanner console menu harness | 7 | 7 passed / 0 failed | `docs/evidence/PHASE4_console_output.txt` |
+| AI failure matrix (blank/invalid key, bad JSON, rate limit, 5xx, network down) | 13 | 13 passed / 0 failed | `docs/evidence/PHASE4_ai_failures_output.txt` |
+| Fix-verification harness (TC-FIX-01..04) | 10 | 10 passed / 0 failed | `docs/evidence/PHASE5_fix_verification_output.txt` |
+| Real-provider Gemini verification (redacted) | 21 | 21 passed / 0 failed | `docs/evidence/P8_real_ai_output.txt` |
+| Real browser journeys, three roles + responsive iframes | manual | No console errors or failed API calls; 390/768/1024 px no horizontal overflow | `docs/evidence/PHASE4_browser_desktop.png` |
+
+Pre-fix reproductions remain as evidence of the original defects:
+`docs/evidence/PHASE4_bug_repro_output.txt` (AI ownership leak, password trim mismatch)
+and `docs/evidence/PHASE4_status_repro_output.txt` (status/assignment inconsistency).
+
+## 18. Deployment-preparation tests (2026-11-28)
+
+These cases verify only local, reversible artifacts. They are **not** public-deployment
+tests. Container execution, DNS, TLS certificates and public URLs are Phase 10 work and
+remain unexecuted until the user personally creates the approved Oracle Cloud resources.
+
+| ID | Scenario | Expected result | Recorded result | Evidence |
+|---|---|---|---|---|
+| TC-DEP-01 | Start with a config that has no `bindHost` key | Binds `127.0.0.1` and health returns 200; approved D-08 default preserved | Pass | `docs/evidence/PHASE9_deploy_prep_output.txt` |
+| TC-DEP-02 | Start with `bindHost=0.0.0.0` | Startup line reports the configured host; health returns 200 on loopback and on the host IPv4 address | Pass | `docs/evidence/PHASE9_deploy_prep_output.txt` |
+| TC-DEP-03 | Inspect `Dockerfile` | Java 17 build stage with `--release 17 -Xlint:all`; no embedded key | Pass | `docs/evidence/PHASE9_deploy_prep_output.txt` |
+| TC-DEP-04 | Inspect `deploy/entrypoint.sh` | Writes `config.txt` with `chmod 600` and formatted `%s` secret lines; runs `campuscare.Main` directly | Pass | `docs/evidence/PHASE9_deploy_prep_output.txt` |
+| TC-DEP-05 | Inspect `.dockerignore` | Excludes `config.txt`, `data/`, `reports/`, `build/` and evidence from the image | Pass | `docs/evidence/PHASE9_deploy_prep_output.txt` |
+| TC-DEP-06 | Inspect `deploy/docker-compose.yml` | Separate persistent volumes for `data/` and `reports/`; Java port 8080 not published publicly | Pass | `docs/evidence/PHASE9_deploy_prep_output.txt` |
+| TC-DEP-07 | Inspect `deploy/Caddyfile` | HTTPS edge with HSTS, nosniff and reverse proxy; Java stays private | Pass | `docs/evidence/PHASE9_deploy_prep_output.txt` |
+| TC-DEP-08 | Inspect `deploy/deploy.env.example` | Placeholders only; no real key or hostname in tracked files | Pass | `docs/evidence/PHASE9_deploy_prep_output.txt` |
+| TC-DEP-09 | Full API regression after the config change | API harness still 54 passed / 0 failed | Pass | `docs/evidence/PHASE4_api_output.txt` |
+| TC-DEP-10 | Build the container image and start the public stack | Not executed — Docker unavailable locally and public deployment unapproved | **Not executed** | — |
+
+Recorded total for executed deployment-preparation checks: **14 passed / 0 failed** in
+`docs/evidence/PHASE9_deploy_prep_output.txt` (some IDs above cover multiple assertions).
+TC-DEP-10 is deliberately left unexecuted and must not be reported as passing.
+
+### 18.1 Phase 10 public test cases (defined, not executed)
+
+After the user creates the approved Oracle Cloud resources and the public hostname is live,
+`tools/verify-public.ps1` will execute these cases. No result may be recorded before that run.
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| TC-PUB-01 | `GET https://<host>/api/health` | 200 with `OK` |
+| TC-PUB-02 | Inspect response headers | HSTS, `nosniff`, Referrer-Policy present |
+| TC-PUB-03 | `GET /` over HTTPS | 200 HTML GUI |
+| TC-PUB-04 | Connect to `<host>:8080` | Connection refused/filtered; Java port private |
+| TC-PUB-05..09 | Register fictional student, login, submit issue, read own issues, request advisory AI | 201/200 sequence with no leaked key |
+| TC-PUB-10..13 | Optional admin status, priority and report checks with env-only credentials | 200/201 when credentials supplied |
+| TC-PUB-14 | Scan public responses for key patterns | No match |
+| TC-PUB-15 | Restart Java on the VM, log in again, re-read issue/report | Records survive; sessions expired as designed |

@@ -21,6 +21,9 @@ public class AppConfig {
     /** Default data directory when config.txt does not provide one. */
     public static final String DEFAULT_DATA_DIR = "data";
 
+    /** Loopback bind address; deployment may opt into a wider bind explicitly. */
+    public static final String DEFAULT_BIND_HOST = "127.0.0.1";
+
     /** Default AI timeout in milliseconds. */
     public static final int DEFAULT_TIMEOUT_MS = 10000;
 
@@ -28,6 +31,7 @@ public class AppConfig {
     private String aiEndpoint = "";
     private String aiModel = "";
     private int serverPort = DEFAULT_PORT;
+    private String bindHost = DEFAULT_BIND_HOST;
     private String dataDir = DEFAULT_DATA_DIR;
     private int requestTimeoutMs = DEFAULT_TIMEOUT_MS;
     private String loadNote = "";
@@ -91,6 +95,11 @@ public class AppConfig {
             case "serverPort":
                 serverPort = parsePositiveInt(value, DEFAULT_PORT);
                 break;
+            case "bindHost":
+                if (!value.isEmpty()) {
+                    bindHost = value;
+                }
+                break;
             case "dataDir":
                 if (!value.isEmpty()) {
                     dataDir = value;
@@ -146,6 +155,13 @@ public class AppConfig {
      */
     public int getServerPort() {
         return serverPort;
+    }
+
+    /**
+     * @return address the built-in server binds to; loopback by default
+     */
+    public String getBindHost() {
+        return bindHost;
     }
 
     /**

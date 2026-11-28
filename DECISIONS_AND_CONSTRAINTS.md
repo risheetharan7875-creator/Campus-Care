@@ -31,6 +31,7 @@ The user gave blanket approval on 2026-11-27. All recommended defaults in this r
 | D-19 | Exact categories and statuses are those in `docs/DATA_SCHEMA.md`. | CONFIRMED | Explicitly listed in the brief. |
 | D-20 | AI output is advisory; administrator retains final control over priority, assignment and resolution. | CONFIRMED | Explicit AI requirement. |
 | D-21 | Inheritance, polymorphism and custom exceptions beyond AI are treated as **mandatory**, despite the early brief calling them optional/rubric-only. | CONFLICT RESOLVED | The later “Mandatory academic requirements” list explicitly requires an inheritance hierarchy, overridden methods, runtime polymorphism and custom exceptions. The stricter later requirement wins. |
+| D-22 | Free public host: **Oracle Cloud Always Free** ARM VM with an attached Always Free block volume, Caddy TLS edge and GitHub-based updates. `bindHost=0.0.0.0` is an opt-in deployment value; D-08 loopback default is unchanged. | APPROVED by user on 2026-11-28; deployment not yet executed | Only researched option meeting RM0/USD0, real Java backend, persistent `.txt` files, public HTTPS, independence from the user's computer and GitHub updates. Trade-offs: card/identity verification, possible Always Free idle reclamation, manual TLS and updates. The user must personally create the account and pass verification; the agent cannot accept billing terms. See `docs/DEPLOYMENT_ARCHITECTURE.md` and `docs/DEPLOYMENT_GUIDE.md` §12. |
 
 ## 2. Conflicts and how they were handled
 

@@ -298,7 +298,7 @@ public class ApiRouter implements HttpHandler {
             AuthorizationException, StorageException {
         String body = readBody(exchange);
         String email = JsonUtil.getString(body, "email");
-        String password = JsonUtil.getString(body, "password");
+        String password = JsonUtil.getString(body, "password").trim();
         if (email.isEmpty() || password.isEmpty()) {
             throw new ValidationException("Email and password are required.", "email");
         }
@@ -690,6 +690,7 @@ public class ApiRouter implements HttpHandler {
             }
             String status = JsonUtil.getString(body, "status");
             issueManager.transition(issueId, status, session.getUserId(), note);
+            assignmentManager.syncStatusTransition(issueId, status);
             CampusIssue updated = issueManager.findById(issueId);
             sendJson(exchange, HTTP_OK, JsonUtil.object(
                     JsonUtil.field("issueId", issueId),
@@ -914,32 +915,34 @@ public class ApiRouter implements HttpHandler {
                     "Your role cannot use this AI feature.", "");
             return;
         }
-        if (!sessionManager.consumeAiRequest(bearerToken(exchange))) {
-            sendError(exchange, HTTP_TOO_MANY_REQUESTS, "RATE_LIMITED",
-                    "Too many AI requests. Please try again later.", "");
-            return;
-        }
-
         String body = readBody(exchange);
         String prompt = buildPrompt(feature, body);
         if (prompt.length() > MAX_PROMPT_CHARS) {
             throw new ValidationException("Prompt is too long.", "prompt");
         }
         String issueId = limitText(JsonUtil.getString(body, "issueId"), 20);
+        if (!canUseIssueForAi(session, issueId)) {
+            sendError(exchange, HTTP_FORBIDDEN, "FORBIDDEN",
+                    "You cannot use this issue for AI analysis.", "");
+            return;
+        }
+
+        if (!sessionManager.consumeAiRequest(bearerToken(exchange))) {
+            sendError(exchange, HTTP_TOO_MANY_REQUESTS, "RATE_LIMITED",
+                    "Too many AI requests. Please try again later.", "");
+            return;
+        }
 
         try {
             String reply = aiHelper.ask(prompt);
-            AIAnalysis analysis = issueManager.addAnalysis(issueId, session.getUserId(),
-                    feature, prompt, reply, true);
-            fileManager.appendAiLog(FileManager.now(), session.getUserId(), feature, "OK", reply);
+            String analysisId = storeSuccessfulAnalysis(session, issueId, feature, prompt, reply);
             sendJson(exchange, HTTP_OK, JsonUtil.object(
                     JsonUtil.rawField("aiAvailable", "true"),
                     JsonUtil.field("reply", reply),
                     JsonUtil.rawField("advisory", "true"),
-                    JsonUtil.field("analysisId", analysis.getAnalysisId())));
+                    JsonUtil.field("analysisId", analysisId)));
         } catch (AIServiceException exception) {
-            fileManager.appendAiLog(FileManager.now(), session.getUserId(), feature, "FALLBACK",
-                    exception.getMessage());
+            appendAiLogSafely(session.getUserId(), feature, "FALLBACK", exception.getMessage());
             sendJson(exchange, HTTP_OK, JsonUtil.object(
                     JsonUtil.rawField("aiAvailable", "false"),
                     JsonUtil.field("reply", ""),
@@ -1568,6 +1571,68 @@ public class ApiRouter implements HttpHandler {
                 JsonUtil.field("resolutionRemarks", record.getResolutionRemarks()),
                 JsonUtil.field("completedAt", record.getCompletedAt()),
                 JsonUtil.field("state", record.getState()));
+    }
+
+    /**
+     * Checks whether the signed-in user may use an issue in an AI request.
+     *
+     * <p>An empty issue ID is valid for features that only need free text.</p>
+     *
+     * @param session authenticated session
+     * @param issueId issue ID supplied in the request body, or blank
+     * @return true when no issue is referenced or the user owns the issue
+     * @throws NotFoundException when the issue ID is unknown
+     */
+    private boolean canUseIssueForAi(Session session, String issueId)
+            throws NotFoundException {
+        if (issueId.isEmpty()) {
+            return true;
+        }
+        CampusIssue issue = issueManager.findById(issueId);
+        if (issue == null) {
+            throw new NotFoundException("Issue not found.");
+        }
+        return canAccessIssue(session, issue);
+    }
+
+    /**
+     * Stores and logs a successful AI reply without hiding it on storage failure.
+     *
+     * @param session authenticated session
+     * @param issueId optional issue ID for the analysis record
+     * @param feature AI feature name
+     * @param prompt prompt sent to the provider
+     * @param reply advisory reply returned by the provider
+     * @return analysis ID, or blank when storage was unavailable
+     */
+    private String storeSuccessfulAnalysis(Session session, String issueId, String feature,
+            String prompt, String reply) {
+        String analysisId = "";
+        try {
+            AIAnalysis analysis = issueManager.addAnalysis(issueId, session.getUserId(),
+                    feature, prompt, reply, true);
+            analysisId = analysis.getAnalysisId();
+            appendAiLogSafely(session.getUserId(), feature, "OK", reply);
+        } catch (ValidationException | StorageException exception) {
+            fileManager.log("ERROR", "AI analysis could not be stored.");
+        }
+        return analysisId;
+    }
+
+    /**
+     * Appends an AI audit line, falling back to the server log on storage failure.
+     *
+     * @param userId requesting user ID
+     * @param feature AI feature name
+     * @param status OK or FALLBACK
+     * @param detail reply text or safe failure message
+     */
+    private void appendAiLogSafely(String userId, String feature, String status, String detail) {
+        try {
+            fileManager.appendAiLog(FileManager.now(), userId, feature, status, detail);
+        } catch (StorageException exception) {
+            fileManager.log("ERROR", "AI log could not be written.");
+        }
     }
 
     /**

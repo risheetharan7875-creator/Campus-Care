@@ -212,3 +212,23 @@ This is a planning suggestion, not a lecturer requirement.
 - All affected docs updated.
 - Evidence screenshot/file captured for FOP report.
 - No forbidden collection or framework introduced.
+
+## 13. Post-P8 audit and free-deployment workstream (2026-11-28)
+
+These phases are a separate audit/deployment workstream, not additional implementation
+milestones. Phase numbering below is local to `PROJECT_AUDIT_REPORT.md`.
+
+| Audit phase | Output | Status / gate |
+|---|---|---|
+| 1 — read-only inspection | Source, docs, config structure and data inventory | Complete |
+| 2 — initial audit | `PROJECT_AUDIT_REPORT.md` | Complete |
+| 3 — requirement matrix | Source-level evidence for every requirement | Complete |
+| 4 — executed verification | 54/0 API, 7/0 console, 13/0 AI failures, 21/0 real provider, browser journeys | Complete |
+| 5 — defect fixes | AI ownership, password trim, status/assignment consistency, capacity rollback, guarded AI storage; 10/0 fix harness | Complete |
+| 6 — production security review | `docs/SECURITY_CHECKLIST.md` §15 | Complete |
+| 7 — free host research | `docs/DEPLOYMENT_ARCHITECTURE.md` §2 | Complete |
+| 8 — architecture proposal | Topology, secrets, persistence, TLS, update path; D-22 APPROVED 2026-11-28 | Complete |
+| 9 — local preparation artifacts | `Dockerfile`, `deploy/*`, `.dockerignore`, `bindHost`; 14/0 prep harness | Complete |
+| 10 — public deployment and verification | Real HTTPS URL, public lifecycle and persistence evidence | **Blocked** — user must create account/VM/DNS personally; not started |
+
+The implementation milestones P0–P8 remain complete. No external resource has been created.

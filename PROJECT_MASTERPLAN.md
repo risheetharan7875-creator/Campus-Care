@@ -62,7 +62,7 @@ All members review each other's commits. No member may weaken an academic restri
 | P5 | AI integration | Single `AIHelper`, six advisory features, fallback + `ai_log.txt` verified | §7 |
 | P6 | Reports, analytics, feedback | Report files saved; analytics and feedback review working | §8 |
 | P7 | Frontend completion | Every role journey usable from GUI; no frontend-only security | §9 |
-| P8 | Test, fix, package | Full `TEST_PLAN.md` passed, ZIP + report + video evidence ready | §10 |
+| P8 | Test, fix, package | Full `TEST_PLAN.md` passed; ZIP + report + video were explicitly excluded by the user and are out of scope | §10 |
 
 ## 7. Architecture at a glance
 

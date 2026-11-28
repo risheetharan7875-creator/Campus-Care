@@ -148,3 +148,64 @@ Use this checklist before every release and during code review. Every unchecked 
 - [ ] Verify restart reload with fictional sample data.
 - [ ] Verify `git status` shows no `config.txt`.
 - [ ] Verify ZIP contains only intended files before submission.
+
+## 15. Phase 6 production-readiness review — 2026-11-28
+
+This section records a source and runtime review performed after the audit fixes. It is
+not a claim that public deployment is ready; it identifies what the host must provide.
+
+### Verified controls (executed or source-confirmed after fixes)
+
+| Control | Status | Evidence |
+|---|---|---|
+| PBKDF2WithHmacSHA256, 120,000 iterations, 16-byte salt, 32-byte hash | Confirmed in source | `src/main/java/campuscare/SecurityUtil.java:17-30`, `:64-90` |
+| Constant-time password comparison | Confirmed in source | `SecurityUtil.java:85-90` |
+| Random 32-hex session tokens, 30-minute inactivity expiry, no persistence | Confirmed in source | `SessionManager.java:18-34`, `:44-75` |
+| Backend role and ownership guards, including AI issue ownership | Passed 54/0 and 10/0 | `docs/evidence/PHASE4_api_output.txt`, `docs/evidence/PHASE5_fix_verification_output.txt` |
+| Password trimmed on both login paths | Passed 10/0 | `docs/evidence/PHASE5_fix_verification_output.txt` |
+| Static path traversal and report filename whitelist | Passed in API harness | `docs/evidence/PHASE4_api_output.txt` |
+| Generic errors, no stack traces/paths/keys in responses | Confirmed in source and harness | `ApiRouter.java:117-144`; `docs/evidence/PHASE4_ai_failures_output.txt` |
+| Key only from ignored `config.txt`; redacted evidence | Passed 21/0 and 13/0 | `docs/evidence/P8_real_ai_output.txt`, `docs/evidence/PHASE4_ai_failures_output.txt` |
+| AI advisory only; admin decisions unchanged | Passed 21/0 | `docs/evidence/P8_real_ai_output.txt` |
+
+### Blocking gaps for a public release
+
+1. Java binds only to `127.0.0.1` and reads no `PORT` environment variable.
+2. No HTTPS, HSTS, CSP, Referrer-Policy, Cache-Control or CORS headers in the process.
+3. Bearer tokens live in `localStorage`; TLS and CSP from the host are required.
+4. `.txt` data must live on persistent storage; ephemeral PaaS filesystems are unsafe.
+5. `config.txt` must be injected as a protected host secret, never committed.
+6. Fictional demo accounts must not be reused as production credentials.
+7. The single-threaded `HttpServer` executor can be blocked by slow AI calls.
+8. No public URL has been opened or tested; no deployment claim is permitted.
+
+### Host-side controls required after architecture approval
+
+- Terminate TLS at the platform edge and provide a public HTTPS origin.
+- Inject `PORT`, the AI key, endpoint and model as protected environment/secret values.
+- Mount a persistent volume for `data/` and `reports/`, with backups.
+- Apply security headers at the edge until the Java process can set them.
+- Restrict or remove seeded admin/staff accounts before exposing the login page.
+- Verify the public URL after shutting down the local server.
+
+These are the subject of Phase 7 (free host research) and Phase 8 (architecture proposal).
+D-22 was approved on 2026-11-28, but no hosting account, repository connection, VM, volume,
+DNS record, certificate or deployment action has been performed.
+
+### Phase 9 deployment artifacts — static review
+
+| Artifact | Security-relevant property | Status |
+|---|---|---|
+| `Dockerfile` | Java 17 build with strict lint; JRE-only runtime; no key baked into image | Confirmed by `docs/evidence/PHASE9_deploy_prep_output.txt` |
+| `deploy/entrypoint.sh` | Generates `config.txt` with `umask 077` and `chmod 600`; uses fixed `printf` formats so secret values are not re-expanded; never echoes the key | Confirmed statically; shell execution unavailable locally |
+| `deploy/docker-compose.yml` | Only Caddy publishes 80/443; Java port is internal; `data/` and `reports/` are bind-mounted from the attached block volume | Confirmed statically |
+| `deploy/Caddyfile` | HSTS, `nosniff`, Referrer-Policy, X-Frame-Options, Permissions-Policy; `-Server`; automatic Let's Encrypt | Confirmed statically; CSP deliberately deferred until inline content is reviewed |
+| `deploy/vm-setup.sh` | Hidden key prompt, `0600` env file, no secret arguments or output; `deploy/deploy.env` gitignored | Static review; not executed |
+| `tools/verify-public.ps1` | Env-only admin credentials, no secret arguments, key-pattern leak scan | PowerShell syntax parsed with zero errors; not executed against a public host |
+| `.dockerignore` | Excludes `config.txt`, data, reports, build output and evidence from the image | Confirmed by harness |
+| `AppConfig` / `Main` | Key still read only from `config.txt`; `bindHost` defaults to `127.0.0.1` (D-08); `0.0.0.0` is deployment-only opt-in | Executed 14/0 including host-IP reachability |
+
+Remaining host-side obligations before a public release are unchanged from §15: inject
+protected secrets, mount persistent storage, restrict demo accounts, install the edge
+headers, and verify a real HTTPS URL after shutting down local servers. None has been
+performed.

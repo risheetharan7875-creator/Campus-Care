@@ -38,7 +38,6 @@ public class Main {
     private static final String FRONTEND_DIR = "frontend";
     private static final String DEFAULT_FILE = "index.html";
     private static final String CONSOLE_FLAG = "--console";
-    private static final String LOCAL_HOST = "127.0.0.1";
 
     private static final int HTTP_OK = 200;
     private static final int HTTP_NOT_FOUND = 404;
@@ -148,7 +147,7 @@ public class Main {
             AssignmentManager assignmentManager, SessionManager sessionManager,
             AIHelper aiHelper, ReportGenerator reportGenerator) throws IOException {
         HttpServer server = HttpServer.create(
-                new InetSocketAddress(LOCAL_HOST, config.getServerPort()), 0);
+                new InetSocketAddress(config.getBindHost(), config.getServerPort()), 0);
         server.createContext("/api", new ApiRouter(fileManager, userManager, issueManager,
                 assignmentManager, sessionManager, aiHelper, reportGenerator));
         server.createContext("/", new StaticFileHandler(frontendRoot));
@@ -166,7 +165,7 @@ public class Main {
         }, "campuscare-shutdown"));
 
         server.start();
-        System.out.println("CampusCare is running at http://" + LOCAL_HOST + ":"
+        System.out.println("CampusCare is running at http://" + config.getBindHost() + ":"
                 + config.getServerPort() + "/");
     }
 
@@ -259,7 +258,7 @@ public class Main {
         System.out.print("Email: ");
         String email = scanner.hasNextLine() ? scanner.nextLine().trim() : "";
         System.out.print("Password: ");
-        String password = scanner.hasNextLine() ? scanner.nextLine() : "";
+        String password = scanner.hasNextLine() ? scanner.nextLine().trim() : "";
         User user = userManager.findByEmail(email);
         if (user == null || !user.isActive() || password.isEmpty()) {
             System.out.println("Email or password is incorrect.");

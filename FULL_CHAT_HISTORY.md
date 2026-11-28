@@ -111,3 +111,46 @@ Phase P8 was approved on 2026-11-28 with the scope narrowed by the user: no subm
 The user then asked whether the test could be done free and chose the recommended free-tier path. A local free-tier Gemini key was placed in the gitignored `config.txt` by the user; it was never pasted into chat or committed. The verification script was fixed after diagnostic runs exposed two harness-only defects: GET requests were being sent with an empty JSON body, which PowerShell rejects, and `ConvertFrom-Json` arrays were being double-wrapped with `@()`, which hid six stored analyses as one row. After those fixes the script produced `FINAL RESULT: PASS` with 21/21 checks (`docs/evidence/P8_real_ai_output.txt`): all six advisory endpoints returned real-provider replies with `aiAvailable:true`, `advisory:true` and `analysisId`; six `OK` audit lines and six stored analyses were present; the administrator-set `HIGH` priority was unchanged; sessions expired correctly after restart; analyses survived restart; and the temporary config/data copy was removed. The verification run itself did not change D-06, but the user then explicitly approved Gemini free tier with model `gemini-3.5-flash-lite` as the selected provider/model. The key was used only for local verification and was never committed.
 
 The user finally requested, "i want Gemini recorded as the selected provider/model in DECISIONS_AND_CONSTRAINTS.md". D-06, Q4, the approval record and the conflict resolution were updated to name Gemini free tier, `gemini-3.5-flash-lite` and the OpenAI-compatible Gemini endpoint. The non-secret endpoint/model defaults were also aligned in `config.example.txt`, `AGENTS.md`, `ARCHITECTURE.md`, `PROJECT_MASTERPLAN.md`, `REQUIREMENTS.md`, `DEVELOPMENT_ROADMAP.md`, `README.md`, `docs/README.md`, `docs/API_SPEC.md`, `docs/DATA_SCHEMA.md`, `docs/DEPLOYMENT_GUIDE.md`, `docs/REAL_AI_VERIFICATION.md`, `docs/SECURITY_CHECKLIST.md` and `docs/TEST_PLAN.md`. The key remains placeholder-only in tracked files and untracked in local `config.txt`.
+
+## 9. Message — User: full audit, test every requirement, fix problems, free public deployment
+
+The user then asked for a complete audit, testing of every requirement, fixes for identified
+problems, and preparation/verification of a genuinely free public deployment with a working
+Java backend and persistent `.txt` data. The user explicitly required strict phase order,
+no skipped phases, no fabricated results and no deployment claim without a verified public
+URL. No account creation, billing acceptance, irreversible external change or deployment
+was authorised.
+
+The assistant performed a read-only Phase 1 inspection, wrote `PROJECT_AUDIT_REPORT.md` in
+Phase 2 and a requirement-by-requirement source matrix in Phase 3. Phase 4 re-executed the
+application: clean `javac --release 17 -Xlint:all`, a 54/0 API/persistence/security harness,
+7/0 console checks, 13/0 AI failure checks, real-provider Gemini re-verification 21/0 and
+browser journeys for all three roles with no console errors. Four real backend defects were
+reproduced: cross-user AI analysis ownership, password trim mismatch on login, admin status
+change leaving an assignment `COMPLETED`, and a capacity check that mutated state before
+rejecting. All four were fixed in Java; a 10/0 fix-verification harness and full regressions
+passed. `TEST_REPORT.md`, `docs/TEST_PLAN.md` §17 and `docs/SECURITY_CHECKLIST.md` §15 were
+updated with executed results and honest gaps.
+
+Phase 7 compared Oracle Cloud Always Free, Render, Koyeb, Google Cloud Run and Fly.io
+against seven hard constraints. Only Oracle Cloud met RM0/USD0, real Java, persistent `.txt`
+storage, public HTTPS, independence from the user's computer and GitHub updates; its card
+requirement and idle-reclamation risk were recorded. Phase 8 proposed a single ARM VM with a
+block volume, Caddy TLS edge, secret injection and `git pull` updates in
+`docs/DEPLOYMENT_ARCHITECTURE.md`; D-22 was recorded as PROPOSED. Phase 9 added local,
+reversible artifacts (`Dockerfile`, `deploy/entrypoint.sh`, `deploy/docker-compose.yml`,
+`deploy/Caddyfile`, `deploy/deploy.env.example`, `.dockerignore`) and an opt-in `bindHost`
+config key that preserves the approved D-08 loopback default. The deployment-preparation
+harness passed 14/0 and the API harness remained 54/0. Docker, shell and Caddy are not
+installed locally, so container build, TLS issuance and any public URL are explicitly
+unexecuted. No public deployment has been created or claimed; Phase 10 awaits explicit user
+approval.
+
+The assistant then asked for an explicit Phase 10 decision. The user answered "Approve Oracle
+plan (Recommended)", approving D-22 while acknowledging that the user must personally create
+the account and pass card/phone verification. The assistant recorded D-22 as `APPROVED`,
+added `deploy/vm-setup.sh` (hidden-key prompt, protected `0600` env file, Docker install,
+Compose startup and public health check), added `deploy/deploy.env` to `.gitignore`, and
+updated the deployment guide with a handoff checklist. No external resource, push, DNS
+record, certificate or public URL has been created; the user must perform those steps before
+the assistant can verify a public HTTPS URL.

@@ -2,7 +2,7 @@
 
 CampusCare — AI-Powered University Campus Issue Reporting and Management System.
 
-**Status:** implementation approved on 2026-11-27. Phases P0–P7 are complete: documentation, config, one-process server, static health screen, API health endpoint, models, arrays, validation, password hashing, sessions, `.txt` persistence, authentication endpoints, backend authorization, ownership checks, browser sign-in/registration screens, Scanner role actions, the full issue lifecycle (submit, review, assign, staff actions, feedback and validated status transitions), six advisory AI features with manual JSON/audit logging/safe fallback, administrator analytics, saved `.txt` reports and feedback review, and the 17-screen responsive role GUI all pass their compile, HTTP, console, browser and extraction checks. P8 real-provider AI success verification passed on 2026-11-28 with a local free-tier Gemini key and redacted evidence in `docs/evidence/P8_real_ai_output.txt` (21/21 checks); D-06 records the user-approved Gemini free-tier model `gemini-3.5-flash-lite`; ZIP, report, video, Q7 and Q9 were explicitly excluded by the user.
+**Status:** implementation approved on 2026-11-27; implementation milestones P0–P8 are complete. On 2026-11-28 a full audit re-executed the project: clean Java 17 build, 119/119 scripted checks, real Gemini verification (21/21), browser journeys for all three roles, five backend defect fixes and 10/10 fix-verification checks — see [`TEST_REPORT.md`](TEST_REPORT.md) and [`PROJECT_AUDIT_REPORT.md`](PROJECT_AUDIT_REPORT.md). Free-host research and a proposal are complete in [`docs/DEPLOYMENT_ARCHITECTURE.md`](docs/DEPLOYMENT_ARCHITECTURE.md), with local container artifacts in [`docs/DEPLOYMENT_GUIDE.md`](docs/DEPLOYMENT_GUIDE.md) §12 and 14/14 preparation checks. **No public deployment exists:** D-22 was approved on 2026-11-28, but the user must personally create the Oracle Cloud account, VM, volume and DNS; no external resource or public URL has been created. ZIP, report, video, Q7 and Q9 were explicitly excluded by the user.
 
 Start with [docs/README.md](docs/README.md) for the project overview, then use the root documents:
 
@@ -13,4 +13,5 @@ Start with [docs/README.md](docs/README.md) for the project overview, then use t
 - [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md) — phase-by-phase build order
 - [DECISIONS_AND_CONSTRAINTS.md](DECISIONS_AND_CONSTRAINTS.md) — decisions and open questions
 - [FULL_CHAT_HISTORY.md](FULL_CHAT_HISTORY.md) — structured session record
-- [docs/](docs/) — PRD, design system, security, API, data schema, test plan and deployment guide
+- [docs/](docs/) — PRD, design system, security, API, data schema, test plan, deployment guide and architecture proposal
+- [TEST_REPORT.md](TEST_REPORT.md) — executed verification results and honest limitations

@@ -1,0 +1,10 @@
+.git
+.gitignore
+config.txt
+data/
+reports/
+build/
+docs/evidence/
+tools/
+*.zip
+*.log

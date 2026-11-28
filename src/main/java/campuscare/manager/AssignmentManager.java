@@ -113,20 +113,19 @@ public class AssignmentManager {
                     "status");
         }
 
+        int staffActive = countActiveForStaff(staffId);
+        if (staffActive >= staff.getMaxConcurrent()) {
+            throw new ValidationException("Staff member has reached the assignment limit.",
+                    "staffId");
+        }
+
         if ("IN_PROGRESS".equals(issue.getStatus())) {
             if (active == null) {
                 throw new ValidationException("No active assignment to reassign.", "issueId");
             }
             active.setState(STATE_REASSIGNED);
-            saveAll();
         } else if (active != null) {
             throw new ValidationException("Issue already has an active assignment.", "issueId");
-        }
-
-        int staffActive = countActiveForStaff(staffId);
-        if (staffActive >= staff.getMaxConcurrent()) {
-            throw new ValidationException("Staff member has reached the assignment limit.",
-                    "staffId");
         }
 
         MaintenanceRecord record = new MaintenanceRecord(generateRecordId(), issueId, staffId,
@@ -334,6 +333,45 @@ public class AssignmentManager {
             }
         }
         return null;
+    }
+
+    /**
+     * Keeps assignment records consistent with an administrator status change.
+     *
+     * <p>Moving an accepted task back to ASSIGNED makes its active record wait
+     * for acceptance again. Reopening a resolved issue restores the latest
+     * completed record to ACCEPTED so the assigned staff member can continue.</p>
+     *
+     * @param issueId issue whose status changed
+     * @param newStatus status applied by the administrator
+     * @throws StorageException when the updated record cannot be saved
+     */
+    public void syncStatusTransition(String issueId, String newStatus) throws StorageException {
+        boolean changed = false;
+        if ("ASSIGNED".equals(newStatus)) {
+            MaintenanceRecord active = findActiveByIssue(issueId);
+            if (active != null && STATE_ACCEPTED.equals(active.getState())) {
+                active.setAccepted(false);
+                active.setState(STATE_PENDING);
+                changed = true;
+            }
+        } else if ("IN_PROGRESS".equals(newStatus)) {
+            MaintenanceRecord[] recordsForIssue = findByIssue(issueId);
+            for (int i = recordsForIssue.length - 1; i >= 0; i--) {
+                MaintenanceRecord record = recordsForIssue[i];
+                if (STATE_COMPLETED.equals(record.getState())) {
+                    record.setAccepted(true);
+                    record.setState(STATE_ACCEPTED);
+                    record.setCompletedAt("");
+                    record.setResolutionRemarks("");
+                    changed = true;
+                    break;
+                }
+            }
+        }
+        if (changed) {
+            saveAll();
+        }
     }
 
     /** @return current record count */

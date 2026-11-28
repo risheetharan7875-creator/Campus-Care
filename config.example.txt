@@ -6,5 +6,7 @@ apiKey=YOUR_API_KEY_HERE
 aiEndpoint=https://generativelanguage.googleapis.com/v1beta/openai/chat/completions
 aiModel=gemini-3.5-flash-lite
 serverPort=8080
+# Local default is loopback. Deployment opt-in only: 0.0.0.0 behind a TLS proxy.
+bindHost=127.0.0.1
 dataDir=data
 requestTimeoutMs=10000

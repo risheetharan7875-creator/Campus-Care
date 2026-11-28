@@ -189,3 +189,6 @@ See `REQUIREMENTS.md` §4–5 for the course-topic and academic traceability mat
 - `DECISIONS_AND_CONSTRAINTS.md` — decision registry and open questions
 - `FULL_CHAT_HISTORY.md` — structured session record
 - `docs/PRD.md`, `docs/DESIGN_SYSTEM.md`, `docs/SECURITY_CHECKLIST.md`, `docs/API_SPEC.md`, `docs/DATA_SCHEMA.md`, `docs/TEST_PLAN.md`, `docs/DEPLOYMENT_GUIDE.md`
+- `TEST_REPORT.md` — executed audit results, totals and honest limitations
+- `PROJECT_AUDIT_REPORT.md` — source audit, defect fixes and deployment-readiness phases
+- `docs/DEPLOYMENT_ARCHITECTURE.md` — free-host research and proposed public topology (not yet deployed)

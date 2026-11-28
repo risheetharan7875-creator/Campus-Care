@@ -1,4 +1,6 @@
 config.txt
+deploy/deploy.env
+deploy/*.env
 data/backup/
 data/*.txt
 data/*.log
