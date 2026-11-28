@@ -567,9 +567,10 @@ GitHub-driven updates.
 **Phase 8 — architecture proposal.** A single ARM VM with an attached block volume, Caddy
 TLS edge, Java bound to loopback by default (D-08 unchanged), secret injection into a
 gitignored `config.txt`, separate persistent paths for `data/` and `reports/`, and a
-`git pull` + rebuild + restart update path. D-22 was APPROVED by the user on 2026-11-28;
-no account, billing instrument, DNS record, VM, volume, certificate or public URL has been
-created yet. The user must perform those steps personally.
+`git pull` + rebuild + restart update path. D-22 was later WITHDRAWN by the user on
+2026-11-28 because card/identity verification was unacceptable; the project is local-only by
+explicit choice. No account, billing instrument, DNS record, VM, volume, certificate or public
+URL has been created.
 
 **Phase 9 — reversible local artifacts.** `Dockerfile`, `deploy/entrypoint.sh`,
 `deploy/docker-compose.yml`, `deploy/Caddyfile`, `deploy/deploy.env.example`,
@@ -581,8 +582,7 @@ passed 54/0 afterwards. Docker, shell and Caddy are not installed here, so conta
 compose startup, certificate issuance and public URL testing are explicitly **not executed**.
 See `docs/evidence/PHASE9_deploy_prep_output.txt`.
 
-**Remaining gate:** Phase 10 approval was given for the Oracle plan on 2026-11-28. The
-user still has to create the account, VM, volume and DNS personally; `deploy/vm-setup.sh`
-then prepares the host. Public HTTPS verification must happen only after all local servers
-are shut down. No public deployment has been performed or claimed.
+**Final decision:** Phase 10 was cancelled by the user on 2026-11-28. Oracle's card/phone
+identity verification was rejected and the local-only setup was retained. The prepared
+artifacts are unused and reversible; no public deployment has been performed or claimed.
 

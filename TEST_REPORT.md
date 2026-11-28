@@ -102,9 +102,9 @@ hosts and the proposed Oracle Cloud Always Free topology are recorded in
 
 **Not executed:** `docker build`, `docker compose up`, certificate issuance, DNS, any cloud
 resource and any public URL. Docker and shell tooling are unavailable in this environment.
-D-22 was approved on 2026-11-28, but the user must personally create the Oracle account,
-VM, volume and DNS before `deploy/vm-setup.sh` can be run. TC-DEP-10 in `docs/TEST_PLAN.md`
-is intentionally not passed.
+D-22 was withdrawn by the user on 2026-11-28 because card/identity verification was
+unacceptable, so the project is local-only by explicit choice. The prepared artifacts are
+unused. TC-DEP-10 in `docs/TEST_PLAN.md` is intentionally not passed.
 
 ---
 
@@ -143,6 +143,6 @@ is intentionally not passed.
 All 119 executed scripted checks passed, compiler output was clean, and the executed browser
 journeys showed no console errors or failed API calls. Four real defects were fixed and
 verified; one low-impact query-string issue and several non-blocking feature gaps remain
-explicitly documented. Deployment research and local artifacts are ready, but the application
-is verified locally only. Public deployment requires explicit user approval for D-22 and a
-separate Phase 10 run with public HTTPS evidence.
+explicitly documented. Deployment research and local artifacts were prepared but the user withdrew D-22 and chose
+a local-only deployment. The application is verified locally only; no public HTTPS evidence
+exists and none is claimed.

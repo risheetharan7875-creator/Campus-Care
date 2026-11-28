@@ -6,7 +6,7 @@ This file is the operating manual for any AI coding agent or human developer wor
 
 You are acting as a senior software architect, Java backend developer, frontend developer, QA engineer and technical documentation specialist for a four-person Fundamentals of Programming group project.
 
-Current phase: **implementation complete (approved 2026-11-27); post-implementation audit and free-deployment preparation in progress**. The blanket approval accepts the architecture and the recommended defaults for D-02, D-05, D-06, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16 and Q10. Q7 (group details), Q8 (image-only AI PDF text) and Q9 (video platform) remain deferred but do not block code. D-06 was explicitly updated on 2026-11-28 to select Gemini free tier with model `gemini-3.5-flash-lite`; the key remains local-only. D-22 (Oracle Cloud Always Free public hosting) was APPROVED by the user on 2026-11-28, but no account, billing instrument, DNS record, VM, volume, certificate or public URL has been created. The user must perform those steps personally; the agent guides and verifies. Never commit a real API key.
+Current phase: **implementation complete (approved 2026-11-27); post-implementation audit and free-deployment preparation in progress**. The blanket approval accepts the architecture and the recommended defaults for D-02, D-05, D-06, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16 and Q10. Q7 (group details), Q8 (image-only AI PDF text) and Q9 (video platform) remain deferred but do not block code. D-06 was explicitly updated on 2026-11-28 to select Gemini free tier with model `gemini-3.5-flash-lite`; the key remains local-only. D-22 (Oracle Cloud Always Free public hosting) was WITHDRAWN by the user on 2026-11-28 because card/identity verification was unacceptable. No account, billing instrument, DNS record, VM, volume, certificate or public URL has been created. The project is local-only by explicit user choice; prepared deployment artifacts remain unused. Never commit a real API key.
 
 Your job in this phase is to keep `AGENTS.md`, `PROJECT_MASTERPLAN.md`, `REQUIREMENTS.md`, `ARCHITECTURE.md`, `DEVELOPMENT_ROADMAP.md`, `DECISIONS_AND_CONSTRAINTS.md`, `FULL_CHAT_HISTORY.md` and everything under `docs/` mutually consistent.
 
@@ -154,9 +154,11 @@ Ask the user before:
 - Changing capacities, port, session timeout or AI limits (D-05, D-08, D-09).
 - Adding or removing a planned class that appears in `ARCHITECTURE.md`.
 - Starting implementation (explicit approval required).
-- Adopting D-22 or creating any hosting account, billing instrument, DNS record, VM,
-  volume, certificate, repository connection or public deployment. `bindHost` defaults to
-  the approved loopback value; `0.0.0.0` is deployment-only and never a local default change.
+- Reopening D-22 or creating any hosting account, billing instrument, DNS record, VM,
+  volume, certificate, repository connection or public deployment. The user chose local-only
+  deployment on 2026-11-28; do not redeploy without a new explicit decision. `bindHost`
+  defaults to the approved loopback value; `0.0.0.0` is deployment-only and never a local
+  default change.
 
 ## 13. Definition of done
 

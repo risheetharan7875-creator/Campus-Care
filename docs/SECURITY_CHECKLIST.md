@@ -189,8 +189,9 @@ not a claim that public deployment is ready; it identifies what the host must pr
 - Verify the public URL after shutting down the local server.
 
 These are the subject of Phase 7 (free host research) and Phase 8 (architecture proposal).
-D-22 was approved on 2026-11-28, but no hosting account, repository connection, VM, volume,
-DNS record, certificate or deployment action has been performed.
+D-22 was withdrawn by the user on 2026-11-28 and the project is local-only by explicit
+choice; no hosting account, repository connection, VM, volume, DNS record, certificate or
+deployment action has been performed.
 
 ### Phase 9 deployment artifacts — static review
 

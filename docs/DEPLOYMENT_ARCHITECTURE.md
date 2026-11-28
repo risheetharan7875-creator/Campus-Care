@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-28  
 **Phase:** 7 (host research) and 8 (architecture proposal)  
-**Status:** ARCHITECTURE APPROVED (D-22, 2026-11-28) but NOT DEPLOYED — no hosting account, billing instrument, VM, volume, DNS record, certificate, repository connection or public URL has been created. Phase 10 awaits the user's own resource creation.
+**Status:** RESEARCH ONLY — D-22 was approved then WITHDRAWN by the user on 2026-11-28 because card/identity verification was unacceptable. The project is local-only by explicit choice. No hosting account, billing instrument, VM, volume, DNS record, certificate, repository connection or public URL has been created. The artifacts below were prepared but are unused.
 
 ---
 
@@ -127,9 +127,10 @@ Single Oracle Cloud Always Free VM. Caddy and Java run as systemd services or as
 
 ## 4. Approval gate and current status
 
-The user approved D-22 (the Oracle Cloud Always Free plan) on 2026-11-28. Approval does
-**not** mean deployment has happened. The following are still unperformed and must be done
-by the user personally:
+The user approved D-22 (the Oracle Cloud Always Free plan) on 2026-11-28 and then WITHDREW it
+later the same day because card/phone identity verification was unacceptable. The project is
+local-only by explicit user choice. None of the following was performed, and none should be
+started without a new explicit decision:
 
 - Creating an Oracle Cloud (or any provider) account.
 - Providing a card, phone number or identity documents.

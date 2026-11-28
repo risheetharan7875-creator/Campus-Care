@@ -211,14 +211,16 @@ report and video work from the current P8 scope; see `DEVELOPMENT_ROADMAP.md` §
 - [ ] Reports and `ai_log.txt` created on disk.
 - [ ] No real key or personal data in ZIP.
 
-## 12. Free public deployment — prepared artifacts, not yet deployed
+## 12. Free public deployment — prepared artifacts, withdrawn by user
 
-**Status:** research and local artifacts are complete. The user approved D-22 on
-2026-11-28, but no account, billing instrument, DNS record, VM, volume, certificate or
-public URL has been created. The honest host comparison is in
-[`DEPLOYMENT_ARCHITECTURE.md`](DEPLOYMENT_ARCHITECTURE.md).
+**Status:** research and local artifacts are complete. D-22 was approved and then WITHDRAWN
+by the user on 2026-11-28 because Oracle's card/phone verification was unacceptable. The
+project is local-only by explicit choice. No account, billing instrument, DNS record, VM,
+volume, certificate or public URL has been created, and the artifacts below are unused.
+This section is retained as a reversible runbook if the decision is ever reopened. The
+honest host comparison is in [`DEPLOYMENT_ARCHITECTURE.md`](DEPLOYMENT_ARCHITECTURE.md).
 
-### 12.0 User handoff — actions only the user can perform
+### 12.0 User handoff — actions only the user can perform (not executed)
 
 1. Create the Oracle Cloud Always Free account personally and complete card/phone
    verification. The agent cannot accept billing terms or create accounts.
@@ -274,7 +276,7 @@ environment. These steps are blocked on user approval and must be evidenced sepa
 in Phase 10. Do not describe the deployment as live until a public HTTPS URL has been
 tested after shutting down the local server.
 
-### 12.3 Approved-host runbook (Phase 10 only)
+### 12.3 Host runbook (retained only if D-22 is reopened)
 
 1. User creates the Oracle Cloud Always Free account personally and accepts its terms.
 2. Create an ARM A1 instance, attach an Always Free block volume, allow only ports 80/443.
@@ -291,7 +293,8 @@ the block-volume files under `/mnt/campuscare` are untouched. Never delete the v
 
 ### 12.4 Public verification harness
 
-Once the hostname is live, run from a machine with no local CampusCare server running:
+If a public hostname is ever created by a new decision, run from a machine with no local
+CampusCare server running:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\verify-public.ps1 -Hostname campuscare.example.com

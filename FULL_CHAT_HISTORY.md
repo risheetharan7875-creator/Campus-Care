@@ -143,14 +143,21 @@ reversible artifacts (`Dockerfile`, `deploy/entrypoint.sh`, `deploy/docker-compo
 config key that preserves the approved D-08 loopback default. The deployment-preparation
 harness passed 14/0 and the API harness remained 54/0. Docker, shell and Caddy are not
 installed locally, so container build, TLS issuance and any public URL are explicitly
-unexecuted. No public deployment has been created or claimed; Phase 10 awaits explicit user
-approval.
+unexecuted. No public deployment has been created or claimed; Phase 10 was pending at that
+point.
 
 The assistant then asked for an explicit Phase 10 decision. The user answered "Approve Oracle
 plan (Recommended)", approving D-22 while acknowledging that the user must personally create
 the account and pass card/phone verification. The assistant recorded D-22 as `APPROVED`,
 added `deploy/vm-setup.sh` (hidden-key prompt, protected `0600` env file, Docker install,
 Compose startup and public health check), added `deploy/deploy.env` to `.gitignore`, and
-updated the deployment guide with a handoff checklist. No external resource, push, DNS
-record, certificate or public URL has been created; the user must perform those steps before
-the assistant can verify a public HTTPS URL.
+updated the deployment guide with a handoff checklist. No external resource, DNS record,
+certificate or public URL has been created.
+
+The user then changed the decision: "i think i prefer to stay locally because oracle needs
+all the verification and too much stuff and i dont want to do that". D-22 was recorded as
+WITHDRAWN, Phase 10 was cancelled, and every affected document was updated to state that the
+project is local-only by explicit user choice. The prepared deployment artifacts remain
+unused and reversible. The assistant committed the audit/fix/deployment-preparation work as
+`77cf573` on `main` (not pushed), then committed the withdrawal documentation update
+separately. No public deployment was performed or claimed.

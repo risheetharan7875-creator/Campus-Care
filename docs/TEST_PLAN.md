@@ -357,7 +357,7 @@ and `docs/evidence/PHASE4_status_repro_output.txt` (status/assignment inconsiste
 
 These cases verify only local, reversible artifacts. They are **not** public-deployment
 tests. Container execution, DNS, TLS certificates and public URLs are Phase 10 work and
-remain unexecuted until the user personally creates the approved Oracle Cloud resources.
+remain unexecuted: D-22 was withdrawn by the user, who chose local-only deployment.
 
 | ID | Scenario | Expected result | Recorded result | Evidence |
 |---|---|---|---|---|
@@ -370,7 +370,7 @@ remain unexecuted until the user personally creates the approved Oracle Cloud re
 | TC-DEP-07 | Inspect `deploy/Caddyfile` | HTTPS edge with HSTS, nosniff and reverse proxy; Java stays private | Pass | `docs/evidence/PHASE9_deploy_prep_output.txt` |
 | TC-DEP-08 | Inspect `deploy/deploy.env.example` | Placeholders only; no real key or hostname in tracked files | Pass | `docs/evidence/PHASE9_deploy_prep_output.txt` |
 | TC-DEP-09 | Full API regression after the config change | API harness still 54 passed / 0 failed | Pass | `docs/evidence/PHASE4_api_output.txt` |
-| TC-DEP-10 | Build the container image and start the public stack | Not executed — Docker unavailable locally and public deployment unapproved | **Not executed** | — |
+| TC-DEP-10 | Build the container image and start the public stack | Not executed — Docker unavailable locally and public deployment withdrawn | **Not executed** | — |
 
 Recorded total for executed deployment-preparation checks: **14 passed / 0 failed** in
 `docs/evidence/PHASE9_deploy_prep_output.txt` (some IDs above cover multiple assertions).
@@ -378,8 +378,10 @@ TC-DEP-10 is deliberately left unexecuted and must not be reported as passing.
 
 ### 18.1 Phase 10 public test cases (defined, not executed)
 
-After the user creates the approved Oracle Cloud resources and the public hostname is live,
-`tools/verify-public.ps1` will execute these cases. No result may be recorded before that run.
+D-22 was withdrawn on 2026-11-28; the user chose local-only deployment. These cases are
+retained as a prepared runbook only and must not be reported as executed. If the user ever
+reopens the decision and a public hostname becomes live, `tools/verify-public.ps1` can
+execute them.
 
 | ID | Scenario | Expected result |
 |---|---|---|

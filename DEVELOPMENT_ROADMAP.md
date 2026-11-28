@@ -227,8 +227,8 @@ milestones. Phase numbering below is local to `PROJECT_AUDIT_REPORT.md`.
 | 5 — defect fixes | AI ownership, password trim, status/assignment consistency, capacity rollback, guarded AI storage; 10/0 fix harness | Complete |
 | 6 — production security review | `docs/SECURITY_CHECKLIST.md` §15 | Complete |
 | 7 — free host research | `docs/DEPLOYMENT_ARCHITECTURE.md` §2 | Complete |
-| 8 — architecture proposal | Topology, secrets, persistence, TLS, update path; D-22 APPROVED 2026-11-28 | Complete |
-| 9 — local preparation artifacts | `Dockerfile`, `deploy/*`, `.dockerignore`, `bindHost`; 14/0 prep harness | Complete |
-| 10 — public deployment and verification | Real HTTPS URL, public lifecycle and persistence evidence | **Blocked** — user must create account/VM/DNS personally; not started |
+| 8 — architecture proposal | Topology, secrets, persistence, TLS, update path; D-22 later withdrawn | Complete as research, not adopted |
+| 9 — local preparation artifacts | `Dockerfile`, `deploy/*`, `.dockerignore`, `bindHost`; 14/0 prep harness | Complete; artifacts unused by user choice |
+| 10 — public deployment and verification | Real HTTPS URL, public lifecycle and persistence evidence | **Cancelled** — user chose local-only deployment; no public URL exists |
 
 The implementation milestones P0–P8 remain complete. No external resource has been created.
