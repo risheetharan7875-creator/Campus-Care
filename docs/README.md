@@ -150,6 +150,11 @@ Formats, escaping and examples: `docs/DATA_SCHEMA.md`.
 
 Run the cases in `docs/TEST_PLAN.md`. Key evidence: restart (TC-FIO-02), array capacity (TC-ARR-02), invalid transitions (TC-ADM-07), authorization (TC-SEC-01..03), AI fallback (TC-AI-08) and compile gate (TC-REG-02).
 
+The FOP report uses four additional evidence images: `docs/evidence/class_diagram.png`
+(UML class diagram for report §2.1), `error_responses_render.png` (custom exception JSON),
+`generated_report_render.png` (a real report file) and `restart_evidence_render.png`
+(restart harness output). The filled report is `FOP_Project_Report_CampusCare.docx`.
+
 ## 13. Team contributions
 
 Names and matric numbers are intentionally placeholders; supply them before submission.
@@ -190,5 +195,6 @@ See `REQUIREMENTS.md` §4–5 for the course-topic and academic traceability mat
 - `FULL_CHAT_HISTORY.md` — structured session record
 - `docs/PRD.md`, `docs/DESIGN_SYSTEM.md`, `docs/SECURITY_CHECKLIST.md`, `docs/API_SPEC.md`, `docs/DATA_SCHEMA.md`, `docs/TEST_PLAN.md`, `docs/DEPLOYMENT_GUIDE.md`
 - `TEST_REPORT.md` — executed audit results, totals and honest limitations
+- `FOP_Project_Report_CampusCare.docx` — filled FOP report (video section omitted by request)
 - `PROJECT_AUDIT_REPORT.md` — source audit, defect fixes and deployment-readiness phases
 - `docs/DEPLOYMENT_ARCHITECTURE.md` — free-host research and proposed public topology (not yet deployed)
