@@ -9,31 +9,26 @@
   <script src="js/app.js" defer></script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar__inner">
-      <a class="brand" href="/" aria-label="CampusCare home">
-        <span class="brand__mark" aria-hidden="true">CC</span>
-        <span class="brand__text">
-          <strong>CampusCare</strong>
-          <small>Report. Track. Resolve.</small>
-        </span>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="app-header" role="banner">
+    <div class="header-container">
+      <a href="/" class="brand-wrap" aria-label="CampusCare home">
+        <div class="brand-logo-mark" aria-hidden="true">C</div>
+        <span class="brand-name">CampusCare</span>
       </a>
-      <span class="topbar__note">University campus issue reporting</span>
-      <nav class="topbar__nav" aria-label="Account">
-        <span id="session-name" hidden></span>
-        <a href="/login.html" id="nav-login">Sign in</a>
-        <a href="/register.html" id="nav-register">Register</a>
-        <button type="button" id="nav-logout" hidden>Sign out</button>
-      </nav>
+      <div class="header-links">
+        <nav class="topbar__nav" aria-label="Account">
+          <span id="session-name" hidden></span>
+          <a href="/login.html" id="nav-login" class="button button--secondary">Sign in</a>
+          <a href="/register.html" id="nav-register" class="button button--secondary">Register</a>
+          <button type="button" id="nav-logout" hidden class="button button--text">Sign out</button>
+        </nav>
+      </div>
     </div>
   </header>
 
-  <main class="shell">
-    <div class="session-bar" id="session-bar" hidden>
-      <p id="session-message" role="status"></p>
-      <a href="/" id="session-dashboard" hidden>Open my dashboard</a>
-    </div>
-
+  <main id="main-content" class="shell" role="main">
     <section class="hero" aria-labelledby="page-title">
       <p class="eyebrow">Campus life and student services</p>
       <h1 id="page-title">Report campus issues and track their progress</h1>
@@ -78,8 +73,15 @@
     </p>
   </main>
 
-  <footer class="footer">
-    <div class="shell">CampusCare · AI-powered campus issue management</div>
+  <footer class="app-footer" role="contentinfo">
+    <div class="footer-container">
+      <div>CampusCare · AI-powered campus issue management</div>
+      <div>Official University Portal &bull; System Status: Operational</div>
+    </div>
   </footer>
+
+  <noscript>
+    <p class="notice notice--warning">JavaScript is required to use CampusCare.</p>
+  </noscript>
 </body>
 </html>

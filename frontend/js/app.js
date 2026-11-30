@@ -484,41 +484,27 @@
     }
 
     document.getElementById("app").innerHTML =
-      "<div class=\"layout\"><aside class=\"sidebar\" id=\"sidebar\">"
-      + "<a class=\"brand brand--side\" href=\"/\" aria-label=\"CampusCare home\">"
-      + "<span class=\"brand__mark\" aria-hidden=\"true\">CC</span>"
-      + "<span class=\"brand__text\"><strong>CampusCare</strong><small>Report. Track."
-      + " Resolve.</small></span></a>"
-      + "<nav class=\"side-nav\" aria-label=\"Primary navigation\">"
-      + "<p class=\"side-nav__group\">" + esc(ROLE_LABELS[user.role] || "Workspace") + "</p>"
-      + navHtml + "</nav>"
-      + "<p class=\"sidebar__foot\">University campus service</p></aside>"
-      + "<div class=\"workspace\"><header class=\"appbar\">"
-      + "<button type=\"button\" class=\"icon-button\" id=\"nav-toggle\" "
-      + "aria-label=\"Open navigation\" aria-expanded=\"false\">&#9776;</button>"
-      + "<h2 class=\"appbar__title\">" + esc(meta.title) + "</h2>"
-      + "<div class=\"appbar__user\"><span class=\"appbar__name\">"
-      + esc(user.fullName || user.name || "") + "</span>"
+      "<header class=\"app-header\" role=\"banner\">"
+      + "<div class=\"header-container\">"
+      + "<a class=\"brand-wrap\" href=\"/\" aria-label=\"CampusCare home\">"
+      + "<div class=\"brand-logo-mark\" aria-hidden=\"true\">C</div>"
+      + "<span class=\"brand-name\">CampusCare</span></a>"
+      + "<div class=\"header-links\">"
+      + "<span class=\"appbar__name\">" + esc(user.fullName || user.name || "") + "</span>"
       + "<span class=\"role-chip\">" + esc(ROLE_LABELS[user.role] || user.role) + "</span>"
       + "<button type=\"button\" class=\"button button--text\" id=\"app-logout\">"
-      + "Sign out</button></div></header>"
-      + "<main class=\"content\"><div id=\"page-alerts\" aria-live=\"polite\"></div>"
+      + "Sign out</button></div></div></header>"
+      + (navHtml.length
+        ? "<nav class=\"app-nav\" aria-label=\"Primary navigation\">"
+        + "<div class=\"header-container\">"
+        + navHtml
+        + "</div></nav>"
+        : "")
+      + "<main class=\"content\" role=\"main\">"
+      + "<div id=\"page-alerts\" aria-live=\"polite\"></div>"
       + "<div id=\"page-content\" aria-busy=\"true\">"
-      + skeleton(4) + "</div></main></div></div>"
-      + "<div class=\"nav-scrim\" id=\"nav-scrim\" hidden></div>";
+      + skeleton(4) + "</div></main>";
 
-    var toggle = document.getElementById("nav-toggle");
-    var scrim = document.getElementById("nav-scrim");
-    toggle.addEventListener("click", function () {
-      var open = document.body.classList.toggle("nav-open");
-      toggle.setAttribute("aria-expanded", open ? "true" : "false");
-      scrim.hidden = !open;
-    });
-    scrim.addEventListener("click", function () {
-      document.body.classList.remove("nav-open");
-      toggle.setAttribute("aria-expanded", "false");
-      scrim.hidden = true;
-    });
     document.getElementById("app-logout").addEventListener("click", signOut);
     return document.getElementById("page-content");
   }
@@ -656,43 +642,50 @@
       });
     }
 
+    function setHidden(element, hidden) {
+      if (element) {
+        element.hidden = hidden;
+      }
+    }
+
+    function showSignedOut() {
+      setHidden(sessionBar, true);
+      setHidden(sessionName, true);
+      setHidden(sessionDashboard, true);
+      setHidden(navLogin, false);
+      setHidden(navRegister, false);
+      setHidden(navLogout, true);
+    }
+
     function refreshSession() {
       if (!api.getToken()) {
-        sessionBar.hidden = true;
-        sessionName.hidden = true;
-        if (sessionDashboard) {
-          sessionDashboard.hidden = true;
-        }
-        navLogin.hidden = false;
-        navRegister.hidden = false;
-        navLogout.hidden = true;
+        showSignedOut();
         return Promise.resolve(false);
       }
       return api.getJson("/api/auth/me").then(function (user) {
         if (!user) {
+          showSignedOut();
           return false;
         }
-        sessionBar.hidden = false;
-        sessionMessage.textContent = "Signed in as " + user.fullName
-          + " (" + user.role + ").";
-        sessionName.textContent = user.fullName;
-        sessionName.hidden = false;
+        setHidden(sessionBar, false);
+        if (sessionMessage) {
+          sessionMessage.textContent = "Signed in as " + user.fullName
+            + " (" + user.role + ").";
+        }
+        if (sessionName) {
+          sessionName.textContent = user.fullName;
+          sessionName.hidden = false;
+        }
         if (sessionDashboard) {
           sessionDashboard.href = user.dashboardRoute || "/";
           sessionDashboard.hidden = false;
         }
-        navLogin.hidden = true;
-        navRegister.hidden = true;
-        navLogout.hidden = false;
+        setHidden(navLogin, true);
+        setHidden(navRegister, true);
+        setHidden(navLogout, false);
         return true;
       }).catch(function () {
-        sessionBar.hidden = true;
-        if (sessionDashboard) {
-          sessionDashboard.hidden = true;
-        }
-        navLogout.hidden = true;
-        navLogin.hidden = false;
-        navRegister.hidden = false;
+        showSignedOut();
         return false;
       });
     }

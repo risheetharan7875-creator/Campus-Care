@@ -9,51 +9,143 @@
   <script src="js/auth.js" defer></script>
 </head>
 <body data-auth-mode="login">
-  <header class="topbar">
-    <div class="topbar__inner">
-      <a class="brand" href="/" aria-label="CampusCare home">
-        <span class="brand__mark" aria-hidden="true">CC</span>
-        <span class="brand__text">
-          <strong>CampusCare</strong>
-          <small>Report. Track. Resolve.</small>
-        </span>
+  <a href="#main-auth" class="skip-link">Skip to main content</a>
+
+  <header class="app-header" role="banner">
+    <div class="header-container">
+      <a href="/" class="brand-wrap" aria-label="CampusCare home">
+        <div class="brand-logo-mark" aria-hidden="true">C</div>
+        <span class="brand-name">CampusCare</span>
       </a>
-      <span class="topbar__note">University campus issue reporting</span>
+      <div class="header-links">
+        <a href="/" class="back-nav-link">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"
+            style="margin-right:2px">
+            <path d="M10 13L5 8L10 3" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Back to landing page
+        </a>
+      </div>
     </div>
   </header>
 
-  <main class="shell shell--narrow">
-    <section class="card auth-card" aria-labelledby="login-title">
-      <p class="eyebrow">Welcome back</p>
-      <h1 id="login-title">Sign in to CampusCare</h1>
-      <p class="hero__lead">Use your campus account to report and track issues.</p>
-
-      <p class="form-notice form-notice--success" id="auth-success" role="status" hidden></p>
-      <p class="form-notice form-notice--error" id="auth-error" role="alert" aria-live="polite" hidden></p>
-
-      <form id="auth-form" novalidate>
-        <div class="field">
-          <label for="email">Email address</label>
-          <input id="email" name="email" type="email" autocomplete="username" required>
+  <main id="main-auth" class="main-content" role="main">
+    <div class="auth-container">
+      <div class="auth-card">
+        <div class="auth-header">
+          <h1 class="auth-title">Sign in</h1>
+          <p class="auth-subtitle">Access your campus issue reporting and management dashboard.</p>
         </div>
-        <div class="field">
-          <label for="password">Password</label>
-          <input id="password" name="password" type="password" autocomplete="current-password"
-                 required>
-        </div>
-        <button class="button button--primary button--wide" type="submit" id="auth-submit">
-          Sign in
-        </button>
-      </form>
 
-      <p class="auth-card__footer">
-        New to CampusCare? <a href="/register.html">Create a student account</a>.
-      </p>
-    </section>
+        <p class="form-notice form-notice--success" id="auth-success" role="status" hidden></p>
+        <p class="form-notice form-notice--error" id="auth-error" role="alert" aria-live="polite"
+          hidden></p>
+
+        <form id="auth-form" novalidate>
+          <div class="form-group">
+            <label for="email" class="field-label">Institutional email address</label>
+            <span id="email-hint" class="field-hint">Use your assigned university email account</span>
+            <div class="input-wrapper">
+              <input id="email" name="email" type="email" class="form-input"
+                placeholder="campus.account@example.edu" autocomplete="username" spellcheck="false"
+                required aria-describedby="email-hint email-error" aria-required="true">
+            </div>
+            <div id="email-error" class="field-error" role="alert">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"
+                aria-hidden="true">
+                <circle cx="8" cy="8" r="8" fill="#B91C1C"/>
+                <path d="M8 4v5M8 11h.01" stroke="#FFFFFF" stroke-width="1.5"
+                  stroke-linecap="round"/>
+              </svg>
+              <span>Please enter a valid institutional email address.</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="password" class="field-label">Password</label>
+            <span id="password-hint" class="field-hint">Enter your CampusCare account password</span>
+            <div class="input-wrapper">
+              <input id="password" name="password" type="password" class="form-input has-toggle"
+                autocomplete="current-password" required
+                aria-describedby="password-hint password-error" aria-required="true">
+              <button type="button" id="toggle-password-btn" class="password-toggle-btn"
+                aria-label="Show password as plain text" aria-pressed="false">
+                Show
+              </button>
+            </div>
+            <div id="password-error" class="field-error" role="alert">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"
+                aria-hidden="true">
+                <circle cx="8" cy="8" r="8" fill="#B91C1C"/>
+                <path d="M8 4v5M8 11h.01" stroke="#FFFFFF" stroke-width="1.5"
+                  stroke-linecap="round"/>
+              </svg>
+              <span>Password is required.</span>
+            </div>
+          </div>
+
+          <button type="submit" id="auth-submit" class="btn-primary">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="submit-text">Sign in</span>
+          </button>
+        </form>
+
+        <p class="auth-card__footer">
+          Need an account? <a href="/register.html">Register for CampusCare</a>.
+        </p>
+
+        <p class="auth-card__footer">
+          <a href="/" class="standard-link">Return to landing page</a>
+        </p>
+
+        <div class="institutional-note">
+          <strong>Authorized access:</strong> Students, facilities staff, and campus
+          administrators authenticate through this portal using their official university
+          credentials.
+        </div>
+      </div>
+    </div>
   </main>
 
-  <footer class="footer">
-    <div class="shell">CampusCare · AI-powered campus issue management</div>
+  <footer class="app-footer" role="contentinfo">
+    <div class="footer-container">
+      <div>CampusCare University Facilities &amp; Maintenance Management System</div>
+      <div>Official University Portal &bull; System Status: Operational</div>
+    </div>
   </footer>
+
+  <script>
+    (function () {
+      "use strict";
+      var emailInput = document.getElementById("email");
+      var passwordInput = document.getElementById("password");
+      var passwordToggleBtn = document.getElementById("toggle-password-btn");
+      var submitBtn = document.getElementById("auth-submit");
+      var submitText = document.getElementById("submit-text");
+      var signinForm = document.getElementById("auth-form");
+
+      passwordToggleBtn.addEventListener("click", function () {
+        var isPassword = passwordInput.getAttribute("type") === "password";
+        if (isPassword) {
+          passwordInput.setAttribute("type", "text");
+          passwordToggleBtn.textContent = "Hide";
+          passwordToggleBtn.setAttribute("aria-label", "Hide password");
+          passwordToggleBtn.setAttribute("aria-pressed", "true");
+        } else {
+          passwordInput.setAttribute("type", "password");
+          passwordToggleBtn.textContent = "Show";
+          passwordToggleBtn.setAttribute("aria-label", "Show password as plain text");
+          passwordToggleBtn.setAttribute("aria-pressed", "false");
+        }
+      });
+
+      signinForm.addEventListener("submit", function () {
+        submitBtn.disabled = true;
+        submitBtn.classList.add("is-loading");
+        submitText.textContent = "Signing in…";
+      });
+    })();
+  </script>
 </body>
 </html>
