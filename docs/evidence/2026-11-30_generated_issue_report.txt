@@ -1,0 +1,29 @@
+CAMPUSCARE ISSUE REPORT
+Generated: 2026-11-30 14:20:17
+Total issues: 3
+--- By status ---
+SUBMITTED:1
+UNDER_REVIEW:1
+ASSIGNED:0
+IN_PROGRESS:0
+RESOLVED:1
+CLOSED:0
+REJECTED:0
+--- By category ---
+Electrical:1
+Plumbing:0
+Facilities:1
+Cleanliness:0
+Infrastructure:0
+Internet:1
+Air Conditioning:0
+Other:0
+--- By priority ---
+LOW:0
+MEDIUM:2
+HIGH:1
+CRITICAL:0
+--- Issue list ---
+ISS0001 | Facilities | MEDIUM | SUBMITTED | Library main entrance | 
+ISS0002 | Electrical | HIGH | RESOLVED | Block A, Level 2 | STF0001
+ISS0003 | Internet | MEDIUM | UNDER_REVIEW | Science Lab B | 
