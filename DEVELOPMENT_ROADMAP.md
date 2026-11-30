@@ -27,7 +27,7 @@ Work strictly in phase order. A phase may not start until the previous phase's e
 | Task | Files | Test |
 |---|---|---|
 | Create package skeleton and empty class stubs with Javadoc | `src/main/java/campuscare/**` | TC-REG-02 |
-| Add `config.example.txt` and gitignore rule | root | TC-SEC-04 |
+| Add `config.example.txt` and gitignore rule | root | TC-SEC-04a |
 | Implement `AppConfig` parser (`key=value`) | `AppConfig.java` | TC-FIO-05 |
 | Implement `Main` server startup + static file handler | `Main.java` | TC-UI-00 |
 | Add `Scanner` diagnostic menu stub (`--console`) | `Main.java` | TC-CON-00 |
@@ -95,6 +95,16 @@ Work strictly in phase order. A phase may not start until the previous phase's e
 
 **P4 verification (2026-11-27):** `javac --release 17 -Xlint:all` is clean, and a 50-check HTTP run passed with zero failures (evidence: `docs/evidence/P4_http_output.txt`). It drove two new submissions through the full lifecycle: invalid title/category were rejected with the correct `field`, admin filters (keyword/category/status/priority) returned the right subset and an unknown filter returned 400, `SUBMITTED → CLOSED` was rejected while `SUBMITTED → UNDER_REVIEW` and `RESOLVED → CLOSED` succeeded, priority `CRITICAL` was accepted and `URGENT` rejected, inactive staff and duplicate assignment returned 400/409, and role-spoofed staff creation was forced to `MAINTENANCE_STAFF` with self-deactivation rejected. Staff accept/progress/actions/resolve worked with 10/1000/1001-character boundaries; the owner submitted feedback once (409 on the second attempt) while a second student was refused 403. History and completed work-history both persisted across a restart, and old tokens were invalid. The P2 harness (30/30) and P3 HTTP run (35/35) were re-run after the changes and still pass.
 
+**2026-11-30 gap-closure addendum (post-P8):** after the original P4 verification,
+`PUT /api/issues/{id}` and `DELETE /api/issues/{id}` added reporter-owned edit and
+withdrawal while the status remains `SUBMITTED`; withdrawal deletes the issue and
+its history, feedback, analysis and assignment rows with shift-left loops and adds
+no `WITHDRAWN` status. `POST /api/admin/administrators` was also added with forced
+`ADMINISTRATOR` role and Java-side confirmation, department and clearance checks.
+`TC-STU-07a/b/c`, `TC-ARR-04` and `TC-ADM-02c` passed in the 2026-11-30 re-test
+(78 PASS / 0 FAIL, `docs/evidence/2026-11-30_full_api_output.txt`). The original
+P4 scope is unchanged.
+
 ## 7. P5 — AI integration
 
 | Task | Files / endpoint | Test |
@@ -126,6 +136,16 @@ Work strictly in phase order. A phase may not start until the previous phase's e
 **Exit gate:** report `.txt` appears in `reports/` with correct counts and survives restart.
 
 **P6 verification (2026-11-27):** `javac --release 17 -Xlint:all` is clean, and a 31-check HTTP run passed with zero failures (`docs/evidence/P6_http_output.txt`). Twelve seeded issues produced exact analytics counts by status, category and priority, and role guards/wrong-method checks returned 403/405. All three report types saved files with unique D-14 names; the issue report contained the tabular count sections and issue list, the analytics report contained the same counts, and the `ai-summary` report used a safe fallback narrative with the blank key and logged one `CAMPUS_SUMMARY|FALLBACK` line without any key material. `../evil` and a missing `reportType` returned 400 with `field:"reportType"`, student report access returned 403, and a rapid repeat report kept a different file name. After driving one issue through assign/accept/resolve, `GET /api/admin/feedback` returned the rating and comment while student access returned 403. Reports, analytics counts and feedback all survived a restart, and sessions were re-authenticated. The P2 harness (30/30), P3 HTTP (35/35), P4 HTTP (50/50) and all P5 runs were re-run afterwards and still pass. P7 role dashboards are now complete; P8 real-provider AI verification later passed with Gemini, while ZIP/report/video were excluded by the user.
+
+**2026-11-30 gap-closure addendum (post-P8):** `GET /api/admin/reports/{fileName}`
+was implemented after the original P6 verification. It requires an admin bearer
+session, accepts only names already returned by the `File.list()`-based
+`listReports()` whitelist via `ReportGenerator.readReport`, and returns UTF-8
+`text/plain` as an attachment with `nosniff` and `no-store` headers. `TC-ADM-09b`
+and `TC-SEC-04` passed in the 78 PASS / 0 FAIL re-test
+(`docs/evidence/2026-11-30_full_api_output.txt`); the downloaded copy is retained
+as `docs/evidence/2026-11-30_downloaded_report.txt`. The original P6 scope is
+unchanged.
 
 ## 9. P7 — Frontend completion
 
@@ -161,9 +181,25 @@ in `docs/evidence/P7_*.png`. P7 added no backend endpoint, no AI provider key an
 frontend authorization decision; the only late code fix was the client-side `PAGES`
 entry for `ai-results.html` and immediate display of saved staff progress/action notes.
 
+**2026-11-30 addendum:** a student profile screen (`profile.html`) was added to close the
+FR-S-03 GUI gap; `GET`/`PUT /api/profile` now return/show `matricNumber` and
+`residentialCollege` for students. A browser null-safety crash on the redesigned landing page
+was also fixed. Both changes passed the 2026-11-30 re-test in `TEST_REPORT.md` §9.
+
+**2026-11-30 gap-closure addendum (post-P8):** the student detail page gained Edit
+report and Withdraw report controls while the issue is `SUBMITTED`, with confirmation
+and a “Report withdrawn.” notice on `student-issues.html`; `admin-staff.html` gained
+a Create administrator form and `admin-reports.html` a Download button. `api.js`
+gained `deleteJson` and `getText`. Browser IDs `TC-UI-11`, `TC-UI-12` and `TC-UI-13`
+cover these journeys in `docs/evidence/2026-11-30_gap_gui_output.txt`: all controls
+completed with zero uncaught JavaScript errors and expected 404s only for withdrawn
+or missing issue IDs. The matching API re-test was 78 PASS / 0 FAIL. The original
+P7 screen inventory and scope are unchanged.
+
 **Exit gate:** every role journey completes in the browser with backend-driven data; no
 business logic or authorization decision in JS; backend ownership and transition rules
-still apply. Achieved on 2026-11-28. P8 real-provider AI verification later passed with local Gemini; ZIP, report and video were excluded by the user.
+still apply. Achieved on 2026-11-28 and re-verified on 2026-11-30. P8 real-provider AI
+verification later passed with local Gemini; ZIP, report and video were excluded by the user.
 
 ## 10. P8 — Test, fix, package
 
@@ -178,7 +214,7 @@ tier with model `gemini-3.5-flash-lite` as D-06, and no real key is committed.
 | Prepare redacted real-provider verification | `tools/verify-real-ai.ps1`, `docs/REAL_AI_VERIFICATION.md` | TC-AI-01..07, TC-AI-09 |
 | Clean build with `-Xlint:all` | Build log in redacted evidence | TC-REG-02 |
 | Restart persistence after real AI calls | Redacted evidence | TC-FIO-02 |
-| Remove real key from working tree | Git grep and evidence redaction check | TC-SEC-04 |
+| Remove real key from working tree | Git grep and evidence redaction check | TC-SEC-04a |
 | Submission ZIP / FOP report / video | Not requested in current scope | Deferred by user |
 
 **Exit gate for approved scope:** passed on 2026-11-28. Real-provider success was verified
@@ -213,10 +249,10 @@ This is a planning suggestion, not a lecturer requirement.
 - Evidence screenshot/file captured for FOP report.
 - No forbidden collection or framework introduced.
 
-## 13. Post-P8 audit and free-deployment workstream (2026-11-28)
+## 13. Post-P8 local audit workstream (2026-11-28 to 2026-11-30)
 
-These phases are a separate audit/deployment workstream, not additional implementation
-milestones. Phase numbering below is local to `PROJECT_AUDIT_REPORT.md`.
+These phases are a separate local audit and verification workstream, not additional
+implementation milestones. Phase numbering below is local to `PROJECT_AUDIT_REPORT.md`.
 
 | Audit phase | Output | Status / gate |
 |---|---|---|
@@ -225,10 +261,8 @@ milestones. Phase numbering below is local to `PROJECT_AUDIT_REPORT.md`.
 | 3 — requirement matrix | Source-level evidence for every requirement | Complete |
 | 4 — executed verification | 54/0 API, 7/0 console, 13/0 AI failures, 21/0 real provider, browser journeys | Complete |
 | 5 — defect fixes | AI ownership, password trim, status/assignment consistency, capacity rollback, guarded AI storage; 10/0 fix harness | Complete |
-| 6 — production security review | `docs/SECURITY_CHECKLIST.md` §15 | Complete |
-| 7 — free host research | `docs/DEPLOYMENT_ARCHITECTURE.md` §2 | Complete |
-| 8 — architecture proposal | Topology, secrets, persistence, TLS, update path; D-22 later withdrawn | Complete as research, not adopted |
-| 9 — local preparation artifacts | `Dockerfile`, `deploy/*`, `.dockerignore`, `bindHost`; 14/0 prep harness | Complete; artifacts unused by user choice |
-| 10 — public deployment and verification | Real HTTPS URL, public lifecycle and persistence evidence | **Cancelled** — user chose local-only deployment; no public URL exists |
+| 6 — local security review | `docs/SECURITY_CHECKLIST.md` §15 | Complete |
+| 7 — gap closure and retest | Student edit/withdraw, administrator creation, authenticated report download; addenda in P4/P6/P7 above | Complete — 78 PASS / 0 FAIL in `docs/evidence/2026-11-30_full_api_output.txt`; browser `docs/evidence/2026-11-30_gap_gui_output.txt`; clean static gates in `docs/evidence/2026-11-30_static_gaps_output.txt` |
 
-The implementation milestones P0–P8 remain complete. No external resource has been created.
+Public deployment was cancelled and removed from the plan on 2026-11-30. The implementation
+milestones P0–P8 remain complete. No external resource has been created.

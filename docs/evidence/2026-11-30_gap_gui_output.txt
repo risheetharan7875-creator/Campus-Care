@@ -1,0 +1,38 @@
+CampusCare browser GUI regression - 2026-11-30 gap-closure re-test
+Server: http://127.0.0.1:8094 (isolated workspace campuscare_gui_gaps)
+Config: apiKey blank, bindHost 127.0.0.1, dataDir=data, fictional seeded accounts only.
+Project data/ and reports/ were not used. No real API key, hosting or public URL was involved.
+
+PUBLIC JOURNEY
+- / loaded: title "CampusCare — Report. Track. Resolve.", health badge "API OK", console errors 0.
+- /login.html loaded: sign-in form present, console errors 0.
+- /register.html loaded: registration form present, console errors 0.
+
+STUDENT JOURNEY (ahmad@student.edu.my)
+- Login POST /api/auth/login returned role STUDENT and redirected to /student-dashboard.html.
+- Dashboard, My issues, Submit report, Feedback, My profile and AI results rendered with role navigation; console errors 0.
+- Submitted "GUI edit and withdraw check" through /submit-issue.html: POST /api/issues 201, redirect to detail with "Issue submitted successfully.", issue ISS0001 shown as SUBMITTED.
+- Detail page showed Edit report and Withdraw report controls because status was SUBMITTED.
+- Edited the issue through the detail form: title, description, category and location updated; updatedAt changed; timeline gained an EDIT row. Page reload showed "Edited library door report" and "Library main entrance".
+- Withdrew the issue through the confirmation modal: DELETE /api/issues/ISS0001 completed, redirect to /student-issues.html?withdrawn=1, list showed 0 results, and the success banner "Report withdrawn." rendered.
+- Direct navigation to /admin-users.html as a student showed "Access restricted" and kept student navigation; no admin content or admin API call was made.
+- Detail route for the withdrawn ISS0001 correctly showed the unavailable state; 404s were expected API responses, not uncaught JavaScript errors.
+
+STAFF JOURNEY (ravi@staff.edu.my)
+- Login redirected to /staff-dashboard.html with maintenance navigation only.
+- Staff dashboard, Assigned issues, Completed work and AI results rendered; console errors 0.
+- /staff-task.html?id=ISS0001 showed "Task unavailable" because that issue had been withdrawn; 404s were expected.
+
+ADMINISTRATOR JOURNEY (admin@campus.edu.my)
+- Login redirected to /admin-dashboard.html with administrator navigation only.
+- Dashboard, All issues, Staff management, Users, Feedback, Reports and AI results rendered; console errors 0.
+- Created "GUI Created Admin" on /admin-staff.html: POST /api/admin/administrators returned 201 and the success alert "Administrator account created."
+- /admin-users.html listed ADM0002 | GUI Created Admin | gui.admin@campus.edu.my | Administrator | true.
+- Generated an issues report on /admin-reports.html: POST /api/admin/reports returned 201, file issues_20261130_132410.txt appeared in Saved reports.
+- Clicked Download: GET /api/admin/reports/issues_20261130_132410.txt returned 200 text/plain and the browser saved a 370-byte attachment (copy retained as docs/evidence/2026-11-30_downloaded_report.txt).
+- Direct navigation to /student-dashboard.html as an administrator showed "Access restricted" and kept administrator navigation.
+
+RESULT
+- All intended browser journeys completed.
+- No uncaught JavaScript errors were observed. Expected 404 fetch responses occurred only for deliberately withdrawn/missing issue IDs.
+- New GUI evidence files: this file and 2026-11-30_downloaded_report.txt.

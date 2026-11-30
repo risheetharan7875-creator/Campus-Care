@@ -4,6 +4,19 @@
 **Audit phase:** Phase 2 — initial audit after Phase 1 read-only inspection  
 **Repository state:** `main` at `5512f7f docs: record Gemini as approved AI provider for D-06`; working tree clean before this report was created.
 
+> **2026-11-30 update:** this is a historical Phase 2 audit; the findings below remain the
+> Phase 2/3 record and are not rewritten as if they had always been true. Later work fixed the
+> student profile GUI gap, hardened malformed query handling and closed the four formerly
+> deferred gaps: student edit/withdraw of own `SUBMITTED` reports, administrator account
+> creation, authenticated report download, and application-record delete/shift-left loops.
+> Current evidence: `TEST_REPORT.md` §9, `docs/evidence/2026-11-30_full_api_output.txt`
+> (78 PASS / 0 FAIL), `docs/evidence/2026-11-30_gap_gui_output.txt`,
+> `docs/evidence/2026-11-30_static_gaps_output.txt` and
+> `docs/evidence/2026-11-30_console_output.txt`. Fresh real Gemini success is **not** claimed
+> in this engagement; the earlier redacted 21/21 evidence remains historical. All
+> public-deployment sections below are historical only: public deployment was cancelled and
+> removed from the plan on 2026-11-30; no deployment step is active or planned.
+
 ## 1. Scope and method
 
 This report was produced by inspecting the actual repository, not by assuming the design from documentation. The inspection covered:
@@ -37,6 +50,8 @@ CampusCare is a substantial, working local Java course project. It already has:
 
 The main gap between the current repository and the requested end state is **public deployment readiness**. The code currently binds only to `127.0.0.1`, depends on the working directory for `config.txt`, `frontend/`, `data/` and `reports/`, has no `PORT` environment support, no container/process definition, and no plan for persistent `.txt` storage on a free host.
 
+**2026-11-30 status note:** this deployment finding is historical only. Public deployment was cancelled and removed from the plan; the project is local-only. The four functional gaps closed since this audit are listed in §21.
+
 ## 3. Current architecture
 
 | Layer | Actual implementation |
@@ -65,12 +80,12 @@ All frontend API calls are root-relative (`/api/...`) and use `fetch` through `f
 
 - Self-registration and forced `STUDENT` role.
 - Login/logout through `/api/auth/login` and `/api/auth/logout`.
-- Backend profile read/update exists at `/api/profile`, but there is no frontend profile screen.
+- Backend profile read/update exists at `/api/profile`, but there is no frontend profile screen. *(Now closed on 2026-11-30: `frontend/profile.html`.)*
 - Submit issue, view own issues, filter by keyword/category/status.
 - View issue detail, history and stored AI analyses.
 - Submit feedback when an issue is `RESOLVED` or `CLOSED`.
 - Advisory AI: category suggestion and issue/draft summary.
-- Editing or withdrawing eligible reports is **not implemented**.
+- Editing or withdrawing eligible reports is **not implemented**. *(Now closed on 2026-11-30: `PUT`/`DELETE /api/issues/{id}` plus detail-page controls; see §21.)*
 
 ### Maintenance staff
 
@@ -87,9 +102,9 @@ All frontend API calls are root-relative (`/api/...`) and use `fetch` through `f
 - View, filter and search all issues.
 - Review complaints, set final priority, assign/reassign active staff and apply permitted status transitions.
 - Create maintenance staff accounts; activate/deactivate users and staff.
-- There is no API or UI to create administrator accounts after initial seeding.
+- There is no API or UI to create administrator accounts after initial seeding. *(Now closed on 2026-11-30: `POST /api/admin/administrators` and an admin-staff.html form; see §21.)*
 - View analytics and all feedback.
-- Generate `issues`, `analytics` and `ai-summary` `.txt` reports; list saved report files. No download endpoint exists.
+- Generate `issues`, `analytics` and `ai-summary` `.txt` reports; list saved report files. No download endpoint exists. *(Now closed on 2026-11-30: authenticated `GET /api/admin/reports/{fileName}` and a Download button; see §21.)*
 - Advisory AI: priority, duplicates, insights, campus summary and full analysis history.
 
 ### Shared frontend
@@ -215,6 +230,11 @@ AI endpoints:
 
 All protected endpoints resolve a bearer session through `ApiRouter.requireSession` at `ApiRouter.java:1619-1635`; the linked user must still exist and be active.
 
+**2026-11-30 status note:** the endpoint lists above are the Phase 2 snapshot. Added later:
+`PUT`/`DELETE /api/issues/{id}` (owner's `SUBMITTED` reports), `POST /api/admin/administrators`
+(admin-only) and `GET /api/admin/reports/{fileName}` (admin bearer token). See §21 and the
+current API specification in `docs/API_SPEC.md`.
+
 ## 8. AI integration
 
 `AIHelper.ask(String prompt)` is declared at `AIHelper.java:53` with signature `public String ask(String prompt) throws AIServiceException`.
@@ -324,6 +344,11 @@ These results were produced before this audit. Phase 4 will re-run the appropria
 9. **Live production provider verification** — existing real-provider evidence is valid local evidence, but no public deployment has been tested.
 10. **Public documentation** — README and deployment guide still describe local/evaluation setup rather than a hosted URL.
 
+**2026-11-30 status note:** items 4, 6, 7 and the application-record portion of item 8 are
+now closed and retested (see §21 and the evidence cited at the top of this report). Item 5
+(profile UI) was closed earlier on 2026-11-30. Items 1–3 and 9–10 are historical
+public-deployment observations only; deployment was cancelled and removed from the plan.
+
 ## 14. Potential bugs found by source inspection
 
 These are initial findings to verify in Phase 4; none has been marked as reproduced by an executed test in this audit.
@@ -394,7 +419,7 @@ The next phase is **Phase 3: verify all hackathon and functional requirements in
 
 ## 18. Phase 3 — requirement-by-requirement source verification
 
-The statuses below are **source-level verification results only**. They state what the actual code implements. Runtime PASS/FAIL will be assigned in `TEST_REPORT.md` only after Phase 4 executes suitable tests.
+The statuses below are **source-level verification results only**. They state what the actual code implements at the Phase 3 snapshot. Runtime PASS/FAIL will be assigned in `TEST_REPORT.md` only after Phase 4 executes suitable tests. Rows annotated **now closed on 2026-11-30** retain the original finding and record the later implemented, tested state; the 2026-11-30 API/state evidence is `docs/evidence/2026-11-30_full_api_output.txt` (78 PASS / 0 FAIL).
 
 ### 18.1 Java syllabus topics
 
@@ -417,7 +442,7 @@ The statuses below are **source-level verification results only**. They state wh
 | Working Scanner console menu | `Main.java:61-64` branch, `:181-247` menu, `:199` `new Scanner(...)`; evidence `P3_console_output.txt`. | Verified; runtime rerun pending |
 | Ordinary arrays for records | All seven stores are arrays. | Verified |
 | Separate `int` counter per array | `userCount`, `issueCount`, `historyCount`, `feedbackCount`, `analysisCount`, `recordCount`, `sessionCount`. | Verified |
-| Loops for add/search/delete | Add/search loops present in all managers; shift-left delete only in `SessionManager.removeSessionAt` `:166-172`. | Partially verified — application-record deletion absent |
+| Loops for add/search/delete | Add/search loops present in all managers; shift-left delete only in `SessionManager.removeSessionAt` `:166-172`. | Historical: partially verified — application-record deletion absent; **now closed on 2026-11-30** by shift-left loops in `IssueManager` and `AssignmentManager`, verified by TC-ARR-04 (no user-delete loop) |
 | No prohibited collections | No prohibited collection types found in `src/main/java`. | Verified |
 | Required data saved to `.txt` | Seven data files plus append-only logs; save-after-mutation in managers. | Verified |
 | Existing data loaded on restart | `Main.java:72-79` calls `loadAll()` for users, issues and assignments; `IssueManager.loadAll` `:61-66` loads four stores. | Verified; runtime rerun pending |
@@ -452,11 +477,11 @@ The statuses below are **source-level verification results only**. They state wh
 |---|---|---|
 | Student registration | `POST /api/auth/register`, role forced to `STUDENT` in `ApiRouter.java:264-286`; `UserManager.addStudent` `:74-98`. | Verified |
 | Student login/logout | `ApiRouter.java:297-318`, `:327-331`. | Verified |
-| View profile | `GET /api/profile` `ApiRouter.java:359-366`; no frontend caller found. | Backend verified; UI missing |
+| View profile | `GET /api/profile` `ApiRouter.java:359-366`; no frontend caller found. | Backend verified; UI missing at audit time; **now closed on 2026-11-30** (`frontend/profile.html`) |
 | Submit issue | `POST /api/issues` `ApiRouter.java:768-793`; `IssueManager.submitIssue` `:80-101`. | Verified |
 | View submitted issues | `GET /api/issues/mine` `ApiRouter.java:805-853`. | Verified |
 | Track status / view updates | `GET /api/issues/{id}` and `/history` `ApiRouter.java:1283-1339`. | Verified |
-| Edit/withdraw eligible reports | No endpoint and no UI found. | Missing |
+| Edit/withdraw eligible reports | No endpoint and no UI found at the Phase 3 snapshot. | Historical: Missing; **now closed on 2026-11-30** by `PUT`/`DELETE /api/issues/{id}`, owner and `SUBMITTED`-only Java guards, and student detail controls (TC-STU-07a/b/c) |
 | Submit feedback | `POST /api/issues/{id}/feedback` `ApiRouter.java:1356-1390`. | Verified |
 | Staff login/logout | Shared auth endpoints with role-based dashboard route. | Verified |
 | View assigned issues | `GET /api/staff/issues` `ApiRouter.java:1414-1431`. | Verified |
@@ -466,9 +491,9 @@ The statuses below are **source-level verification results only**. They state wh
 | View/review issues | `GET /api/admin/issues` and `/issues/{id}` `ApiRouter.java:580-647`. | Verified |
 | Assign staff | `POST /api/admin/issues/{id}/assign` `ApiRouter.java:662-678`; `AssignmentManager.assign` `:99-138`. | Verified with rollback concern |
 | Change priority | `PUT /api/admin/issues/{id}/priority` `ApiRouter.java:649-661`. | Verified |
-| Manage users / deactivate | `GET/POST /api/admin/users` and `PUT /api/admin/users/{id}/status` `ApiRouter.java:465-547`. | Verified for staff; no admin-creation endpoint |
+| Manage users / deactivate | `GET/POST /api/admin/users` and `PUT /api/admin/users/{id}/status` `ApiRouter.java:465-547`. | Verified for staff; admin creation absent at audit time; **now closed on 2026-11-30** by admin-only `POST /api/admin/administrators` with role forced to `ADMINISTRATOR`, password confirmation, duplicate-email and clearance 1–5 validation, plus the admin-staff.html form (TC-ADM-02c) |
 | Analytics | `GET /api/admin/analytics` `ApiRouter.java:1136-1146`; `ReportGenerator.computeAnalytics` `:98-106`. | Verified |
-| Reports | `GET/POST /api/admin/reports` `ApiRouter.java:1165-1192`; three report types. | Verified; no download endpoint |
+| Reports | `GET/POST /api/admin/reports` `ApiRouter.java:1165-1192`; three report types. | Verified; download endpoint absent at audit time; **now closed on 2026-11-30** by admin-token `GET /api/admin/reports/{fileName}`, `File.list()` whitelist, UTF-8 `text/plain` attachment with `nosniff`/`no-store`, traversal/missing/wrong-method rejection and a Download button (TC-ADM-09b, TC-SEC-04) |
 | Recurring trends | `/api/ai/insights`, `/api/ai/campus-summary` and stored analysis history. | Verified |
 
 ### 18.5 Business rules and lifecycle
@@ -477,9 +502,11 @@ The statuses below are **source-level verification results only**. They state wh
 |---|---|---|
 | Students cannot register as staff/admin | Registration role forced to `STUDENT` `ApiRouter.java:264-286`; `POST /api/admin/users` ignores client role and calls `addMaintenanceStaff` `:481-494`. | Verified |
 | Unique email | Case-insensitive check in `UserManager.addStudent` `:84-86` and `findByEmail` `:189-196`. | Verified on create; loaded duplicates not rejected |
-| Only admins create staff/admin | Role guard at `ApiRouter.java:414-423`; staff creation present, admin creation absent. | Partially implemented |
+| Only admins create staff/admin | Role guard at `ApiRouter.java:414-423`; staff creation present, admin creation absent at audit time. | Historical: partially implemented; **now closed on 2026-11-30** by admin-only `POST /api/admin/administrators` (TC-ADM-02c) |
 | Inactive accounts cannot log in | `ApiRouter.verify` `:1677-1683` checks `isActive`; `requireSession` also checks active `:1629-1632`. | Verified |
-| Students access only own issues | `canAccessIssue` `:1580-1588`; `/api/issues/mine` filters by reporter; feedback ownership `:1375-1379`. | Verified; AI-analysis attach gap noted |
+| Students access only own issues | `canAccessIssue` `:1580-1588`; `/api/issues/mine` filters by reporter; feedback ownership `:1375-1379`. | Verified; AI-analysis attach gap noted (fixed in Phase 5, §20) |
+| Student edit/withdraw limited to own `SUBMITTED` issue | No such rule or endpoint at the Phase 3 snapshot. | **Added and verified on 2026-11-30:** Java ownership and `SUBMITTED`-only checks; no `WITHDRAWN` status; withdrawal deletes the issue and its history, feedback, AI analyses and assignment records with plain-array shift-left loops (TC-STU-07a/b/c) |
+| Report download requires an administrator session | No download route at the Phase 3 snapshot. | **Added and verified on 2026-11-30:** bearer-token guard, `File.list()`-based filename whitelist, UTF-8 attachment, `nosniff`/`no-store`, traversal/missing/wrong-method rejection (TC-ADM-09b, TC-SEC-04) |
 | Staff manage only assigned issues | `requireAssignedIssue` `:1478-1483`; staff queues filter by `session.userId`. | Verified |
 | Admin access permitted functions | Role guard at `ApiRouter.java:417-423`. | Verified |
 | Invalid status transitions rejected | `InputValidator.isValidTransition` `:104-124`; enforced in `IssueManager.transition` `:166-183`. | Verified |
@@ -493,6 +520,11 @@ The statuses below are **source-level verification results only**. They state wh
 | `CLOSED`/`REJECTED` terminal | `InputValidator.java:123-124`. | Verified in source |
 
 **Phase 3 conclusion:** most syllabus, architecture, AI and role-workflow requirements are implemented in source. The clear source-level gaps are application-record deletion, student edit/withdraw, profile UI, administrator creation, report download, and the AI-analysis ownership guard. Each of these will be classified and either reproduced or recorded honestly in Phase 5.
+
+**2026-11-30 status:** the AI-analysis ownership guard was fixed in Phase 5 (§20), the profile
+UI was added earlier on 2026-11-30, and application-record deletion, student edit/withdraw,
+administrator creation and report download are now closed (§21). No active gap remains from
+this Phase 3 list.
 
 ## 19. Phase 4 executed verification
 
@@ -508,6 +540,7 @@ used isolated data/config directories; the real key was never printed or committ
 | Real-provider Gemini verification (redacted) | 21 passed / 0 failed | `docs/evidence/P8_real_ai_output.txt` |
 | Real browser journeys for all three roles | No console errors; no failed API calls | `docs/evidence/PHASE4_browser_desktop.png` |
 | Responsive checks at 390/768/1024 px via same-origin iframes | No horizontal overflow; mobile nav toggle visible at 390 px; sidebar visible at 768/1024 px | Browser session observation |
+| 2026-11-30 gap-closure re-test | 78 passed / 0 failed isolated API/state run; fresh GUI journeys, static gates and console run | `docs/evidence/2026-11-30_full_api_output.txt`, `2026-11-30_gap_gui_output.txt`, `2026-11-30_static_gaps_output.txt`, `2026-11-30_console_output.txt` |
 
 Two harness defects were found and corrected before any application defect was classified:
 the PowerShell harness sent `''` as a GET body (causing `Cannot send a content-body with
@@ -532,19 +565,29 @@ After all fixes the project rebuilt cleanly and every harness was re-executed wi
 failures: API 54/0, console 7/0, AI failures 13/0, fixes 10/0 and real provider 21/0.
 No public deployment has been attempted or claimed.
 
-## 21. Remaining source-level gaps (classified, not claimed complete)
+## 21. Source-level gaps (Phase 5 classification with later status)
 
-The following items are real but are not defects in the already-tested flows. They are
-recorded honestly so the FOP report does not overstate coverage.
+The following items were real at the Phase 2/3 snapshot but are not defects in the already-tested
+flows. They are recorded honestly so the FOP report does not overstate coverage. The Decision
+column preserves the historical classification; items marked **now closed on 2026-11-30** were
+implemented and retested in the current working tree, with 78 PASS / 0 FAIL in
+`docs/evidence/2026-11-30_full_api_output.txt` (superseding the earlier 71/71 run) and fresh
+browser/static/console evidence under `docs/evidence/2026-11-30_*.txt`. These choices were
+implementation-derived and tested; they are not recorded as a new user decision.
 
-| Gap | Impact | Decision |
+| Gap | Impact | Decision / current status |
 |---|---|---|
-| No frontend profile screen | `GET/PUT /api/profile` exists but students cannot view/edit their profile in the GUI | Defer as non-blocking enhancement unless the user requires it |
-| No student edit/withdraw endpoint or UI | Students cannot edit or withdraw an eligible report; syllabus mapping listed this as a feature gap | Defer with honest classification; lifecycle remains admin/staff driven |
-| No administrator account creation endpoint | `POST /api/admin/users` only creates maintenance staff | Defer; admin accounts remain seeded in data |
-| No report download endpoint | Reports are saved to `reports/*.txt` and listed by filename, but there is no authenticated download route | Defer; files are directly inspectable on the server |
-| Application-record delete loops | Only `SessionManager` demonstrates shift-left deletion; application records are not deleted in normal flows | Keep as-is; array/counter and loop patterns are demonstrated elsewhere |
-| Malformed percent in query string returns 200 | `URLDecoder.decode` did not reject a stray `%` in the pre-fix run | Not fixed; low impact because all documented filters are validated; record as known minor issue |
+| No frontend profile screen | `GET/PUT /api/profile` exists but students cannot view/edit their profile in the GUI | Fixed on 2026-11-30 (`frontend/profile.html`); see `TEST_REPORT.md` §9 |
+| No student edit/withdraw endpoint or UI | Students cannot edit or withdraw an eligible report; syllabus mapping listed this as a feature gap | Historically deferred; lifecycle remained admin/staff driven. **Now closed on 2026-11-30:** `PUT`/`DELETE /api/issues/{id}` enforce student ownership and `SUBMITTED`-only state in Java, with detail-page edit/withdraw controls and a "Report withdrawn." banner on My issues. No `WITHDRAWN` status; withdrawal deletes the issue, history, feedback, AI analyses and assignment records via plain-array shift-left loops (TC-STU-07a/b/c) |
+| No administrator account creation endpoint | `POST /api/admin/users` only creates maintenance staff | Historically deferred; admin accounts were seeded in data. **Now closed on 2026-11-30:** admin-only `POST /api/admin/administrators` forces `ADMINISTRATOR`, validates password confirmation, duplicate email and clearance 1–5, with a GUI form on admin-staff.html (TC-ADM-02c) |
+| No report download endpoint | Reports are saved to `reports/*.txt` and listed by filename, but there is no authenticated download route | Historically deferred; files were directly inspectable on the server. **Now closed on 2026-11-30:** admin bearer-token `GET /api/admin/reports/{fileName}` uses a `File.list()` whitelist, returns UTF-8 `text/plain` attachment with `nosniff`/`no-store`, rejects traversal/missing files/wrong methods, and has a Download button on admin-reports.html (TC-ADM-09b, TC-SEC-04) |
+| Application-record delete loops | Only `SessionManager` demonstrates shift-left deletion; application records are not deleted in normal flows | Historically kept as-is. **Now closed on 2026-11-30:** `IssueManager` and `AssignmentManager` use array/counter shift-left deletion; no user-delete loop was added |
+| Malformed percent in query string returns 200 | `URLDecoder.decode` did not reject a stray `%` in the pre-fix run | Hardened on 2026-11-30; raw malformed URI now receives HTTP 400; see `TEST_REPORT.md` §9 |
+
+**Remaining status:** no functional gap from this table is open. Q7 (group details), Q8
+(image-only AI PDF text) and Q9 (video platform) remain deferred and do not block the local
+build. Public deployment is CANCELLED / NOT IN PLAN; real-provider Gemini success is not
+re-claimed in this engagement (the redacted 21/21 evidence remains historical).
 
 ## 22. Phases 6–9: production readiness, host research and preparation
 
@@ -585,4 +628,6 @@ See `docs/evidence/PHASE9_deploy_prep_output.txt`.
 **Final decision:** Phase 10 was cancelled by the user on 2026-11-28. Oracle's card/phone
 identity verification was rejected and the local-only setup was retained. The prepared
 artifacts are unused and reversible; no public deployment has been performed or claimed.
+**Current status (2026-11-30):** D-22 is CANCELLED / NOT IN PLAN; deployment phases, tasks and
+public test cases were removed from the plan, and the retired artifacts must not be executed.
 

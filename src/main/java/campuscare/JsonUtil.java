@@ -4,7 +4,7 @@ package campuscare;
  * Small JSON helper for the HTTP API.
  *
  * <p>It builds and parses flat JSON using only String methods. It is not used
- * for AI provider JSON; {@link campuscare.service.AIHelper} owns that task.</p>
+ * for AI provider JSON; {@link campuscare.AIHelper} owns that task.</p>
  */
 public final class JsonUtil {
 

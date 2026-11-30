@@ -14,11 +14,12 @@ Port configurable via `serverPort` in `config.txt` (D-08). API base path: `http:
 
 ## 3. Request and response conventions
 
-- Request headers: `Content-Type: application/json; charset=utf-8` for POST/PUT bodies; `Authorization: Bearer <token>` for protected routes.
-- Response header: `Content-Type: application/json; charset=utf-8`.
+- Request headers: `Content-Type: application/json; charset=utf-8` for POST/PUT bodies; `Authorization: Bearer <token>` for protected routes. `Accept: text/plain` is accepted by the report-download route.
+- JSON response header: `Content-Type: application/json; charset=utf-8`. The authenticated report download is the one text response: UTF-8 `text/plain` with `Content-Disposition: attachment`, `X-Content-Type-Options: nosniff` and `Cache-Control: no-store`.
 - All times are strings `yyyy-MM-dd HH:mm:ss` in server local time.
 - JSON is built/parsed with `JsonUtil` using `StringBuilder`, `indexOf` and `substring`; no external JSON library.
 - Flat numeric and boolean values (`rating`, `active`, `maxConcurrent`) are accepted with or without quotes; `JsonUtil` reads unquoted scalars as text. Nested objects and arrays are rejected.
+- Malformed percent escapes in query strings are rejected with HTTP 400 before or during routing; no stack trace or provider detail is returned.
 - Success shape: resource object, array, or `{ "ok": true, ... }`.
 - Error shape:
 
@@ -94,6 +95,8 @@ Legend: **S** = Student, **M** = Maintenance Staff, **A** = Administrator, **P**
 | GET | `/api/issues/{id}/history` | S (owner)/A/M (assigned) | Status/action trail | TC-STU-05 |
 | GET | `/api/issues/{id}/ai` | S (owner)/A/M (assigned) | AI analyses for issue | TC-AI-05 |
 | POST | `/api/issues/{id}/feedback` | S (owner) | Feedback after resolution | TC-STU-06 |
+| PUT | `/api/issues/{id}` | S (owner, `SUBMITTED` only) | Edit own report | TC-STU-07a/07b |
+| DELETE | `/api/issues/{id}` | S (owner, `SUBMITTED` only) | Withdraw own report | TC-STU-07b/07c, TC-ARR-04 |
 | GET | `/api/staff/issues` | M | Assigned issues | TC-STF-01 |
 | GET | `/api/staff/issues/{id}` | M (assigned) | Assigned issue detail | TC-STF-02 |
 | POST | `/api/staff/issues/{id}/accept` | M (assigned) | Accept assignment | TC-STF-03 |
@@ -104,6 +107,7 @@ Legend: **S** = Student, **M** = Maintenance Staff, **A** = Administrator, **P**
 | GET | `/api/staff/work-history` | M | Completed work | TC-STF-08 |
 | GET | `/api/admin/users` | A | List users (no hashes) | TC-ADM-01 |
 | POST | `/api/admin/users` | A | Create maintenance staff | TC-ADM-02 |
+| POST | `/api/admin/administrators` | A | Create another administrator | TC-ADM-02c |
 | PUT | `/api/admin/users/{id}/status` | A | Activate/deactivate | TC-ADM-01 |
 | GET | `/api/admin/issues` | A | All issues + filters | TC-ADM-03/04 |
 | GET | `/api/admin/issues/{id}` | A | Any issue detail | TC-ADM-03 |
@@ -113,6 +117,7 @@ Legend: **S** = Student, **M** = Maintenance Staff, **A** = Administrator, **P**
 | GET | `/api/admin/analytics` | A | Counts/statistics | TC-ADM-08 |
 | POST | `/api/admin/reports` | A | Generate `.txt` report | TC-ADM-09 |
 | GET | `/api/admin/reports` | A | List saved report files | TC-ADM-09 |
+| GET | `/api/admin/reports/{fileName}` | A | Download one saved report as UTF-8 text | TC-ADM-09b, TC-SEC-04 |
 | GET | `/api/admin/ai/history` | A | All AI analyses | TC-AI-07 |
 | GET | `/api/admin/feedback` | A | All student feedback | TC-ADM-10 |
 | POST | `/api/ai/category` | S/A | Suggest category | TC-AI-01 |
@@ -122,6 +127,11 @@ Legend: **S** = Student, **M** = Maintenance Staff, **A** = Administrator, **P**
 | POST | `/api/ai/insights` | A | Maintenance insights | TC-AI-07 |
 | POST | `/api/ai/campus-summary` | A | Campus issue summary | TC-AI-07 |
 
+### P3 profile notes
+
+- `GET /api/profile` returns `userId`, `fullName`, `email`, `role`, `dashboardRoute`, `description` and `permissions`; a student profile also includes immutable `matricNumber` and editable `residentialCollege`.
+- `PUT /api/profile` accepts `fullName` and, for students, `residentialCollege`. Email, matric number and role are never changed by this endpoint.
+
 ### P4 lifecycle notes
 
 - `POST /api/issues`, `POST /api/admin/issues/{id}/assign`, staff `accept`, `decline`, `actions` and `resolve`, and `POST /api/issues/{id}/feedback` return 201 on success.
@@ -130,6 +140,15 @@ Legend: **S** = Student, **M** = Maintenance Staff, **A** = Administrator, **P**
 - `POST /api/admin/users` ignores any client-supplied `role` and always creates a `MAINTENANCE_STAFF` account.
 - `PUT /api/admin/users/{id}/status` rejects self-deactivation and deactivation of the last active administrator with 400.
 - Assigning a staff member who is inactive or at their concurrent limit returns 400; assigning an issue that already has an active assignment returns 409.
+
+### Gap-closure mutation notes (2026-11-30)
+
+- `PUT /api/issues/{id}` and `DELETE /api/issues/{id}` accept a bearer token from the reporting student only. A non-owner or another role receives 403; a missing issue receives 404.
+- Both issue mutations require `status == SUBMITTED`. Once any lifecycle transition moves the issue away from `SUBMITTED`, edit and withdrawal return 400. No status value changes during an edit.
+- Edit validates and saves `title`, `description`, `category` and `location`, updates `updatedAt`, and appends an `EDIT` row to `history.txt`.
+- Withdrawal deletes the issue and its related history, feedback and AI-analysis rows with shift-left loops; the router also removes any stale assignment records. Withdrawal is deletion, not a new `WITHDRAWN` status.
+- `POST /api/admin/administrators` is administrator-only and ignores any client-supplied `role`; the created user is always `ADMINISTRATOR`.
+- `GET /api/admin/reports/{fileName}` is administrator-only and reads only a name from the generated report list. Path separators, `..`, empty names and unlisted names are rejected.
 
 ## 6. Request body examples
 
@@ -194,6 +213,35 @@ Legend: **S** = Student, **M** = Maintenance Staff, **A** = Administrator, **P**
 ```
 
 `summaries` is a plain string built by the frontend from up to 20 issue summaries; no nested JSON arrays are used.
+
+### 6.8 Edit own report
+
+```json
+{
+  "title": "Edited library door report",
+  "description": "The library entry door was inspected and still needs adjustment.",
+  "category": "Facilities",
+  "location": "Library main entrance"
+}
+```
+
+`PUT /api/issues/{id}` applies only these four reporter-owned fields. The backend keeps the
+original status, priority, reporter and timestamps except for `updatedAt`.
+
+### 6.9 Create administrator
+
+```json
+{
+  "fullName": "GUI Created Admin",
+  "email": "gui.admin@campus.edu.my",
+  "password": "Campus123",
+  "confirmPassword": "Campus123",
+  "department": "Facilities",
+  "clearanceLevel": 3
+}
+```
+
+Any `role` field in the body is ignored; `ADMINISTRATOR` is assigned by the Java backend.
 
 ## 7. Response examples
 
@@ -266,7 +314,9 @@ fails, the report is still saved with a safe fallback narrative and one
 ```
 
 The list is produced from `File.list()` in `reports/`, filtered to `.txt` files
-and sorted by name. No user-supplied path is accepted.
+and sorted by name. No user-supplied path is accepted. The same whitelist is used by
+`GET /api/admin/reports/{fileName}` so an administrator can download a listed report
+without exposing arbitrary files.
 
 ### 7.6 Feedback review (200)
 
@@ -282,6 +332,66 @@ and sorted by name. No user-supplied path is accepted.
   }
 ]
 ```
+
+### 7.7 Owner edit (200)
+
+```json
+{
+  "issue": {
+    "issueId": "ISS0001",
+    "reporterId": "STU0001",
+    "title": "Edited library door report",
+    "description": "The library entry door was inspected and still needs adjustment.",
+    "category": "Facilities",
+    "location": "Library main entrance",
+    "status": "SUBMITTED",
+    "updatedAt": "2026-11-30 13:23:16"
+  },
+  "message": "Report updated."
+}
+```
+
+The `issue` object contains the full documented issue fields; only the changed fields are
+shown above for brevity. An `EDIT` history row is written in the same successful mutation.
+
+### 7.8 Withdraw report (200)
+
+```json
+{
+  "ok": true,
+  "issueId": "ISS0001",
+  "message": "Report withdrawn."
+}
+```
+
+The issue and its child records are removed; the ID may be reused and no `WITHDRAWN` status
+exists.
+
+### 7.9 Create administrator (201)
+
+```json
+{
+  "ok": true,
+  "userId": "ADM0002",
+  "role": "ADMINISTRATOR",
+  "dashboardRoute": "/admin-dashboard.html",
+  "message": "Administrator account created."
+}
+```
+
+### 7.10 Download report (200, text)
+
+Response headers:
+
+```text
+Content-Type: text/plain; charset=utf-8
+Content-Disposition: attachment; filename="issues_20261127_101500.txt"
+X-Content-Type-Options: nosniff
+Cache-Control: no-store
+```
+
+The body is the exact UTF-8 report text from `reports/`, not JSON. The browser helper
+`getText()` preserves it as a downloadable attachment.
 
 ## 8. Error codes and HTTP status mapping
 
@@ -307,7 +417,9 @@ AI unavailability is **not** an HTTP error; see §11.
 | `fullName` | 3–100 chars, letters/spaces/hyphens/apostrophes |
 | `email` | 5–120 chars, contains `@`, valid university-style hint; unique |
 | `password` | 8–100 chars, at least one letter and one digit |
-| `confirmPassword` | Must equal `password` |
+| `confirmPassword` | Must equal `password` for registration and administrator creation |
+| `department` | 2–100 chars when creating an administrator |
+| `clearanceLevel` | Integer 1–5 when creating an administrator |
 | `matricNumber` | 4–20 chars, alphanumeric, unique |
 | `residentialCollege` | Non-empty, in configured list or free text ≤100 |
 | `title` | 5–120 chars |
@@ -323,7 +435,9 @@ AI unavailability is **not** an HTTP error; see §11.
 | `feedbackComment` | 0–1000 chars |
 | `staffId` | Must exist, role `MAINTENANCE_STAFF`, active |
 | Assignment precondition | Issue status `UNDER_REVIEW` for first assignment or `IN_PROGRESS` for reassignment; otherwise 400 |
+| Owner issue mutation precondition | Bearer user is the reporter and issue status is `SUBMITTED`; otherwise 403/400 |
 | `reportType` | `issues`, `analytics`, or `ai-summary` |
+| Report `fileName` | Must be a listed `.txt` name from `reports/`; empty names, `..`, `/` and `\` are rejected |
 | `issueId` / `userId` | Pattern `ISS####`, `STU####`, `STF####`, `ADM####` |
 
 All strings trimmed before validation. Rejected input throws `ValidationException` → 400 with `field` name.
@@ -332,7 +446,7 @@ All strings trimmed before validation. Rejected input throws `ValidationExceptio
 
 Categories: `Electrical`, `Plumbing`, `Facilities`, `Cleanliness`, `Infrastructure`, `Internet`, `Air Conditioning`, `Other`.
 
-Statuses: `SUBMITTED`, `UNDER_REVIEW`, `ASSIGNED`, `IN_PROGRESS`, `RESOLVED`, `CLOSED`, `REJECTED`.
+Statuses: `SUBMITTED`, `UNDER_REVIEW`, `ASSIGNED`, `IN_PROGRESS`, `RESOLVED`, `CLOSED`, `REJECTED`. There is no `WITHDRAWN` status: student withdrawal deletes the record, and editing never changes status.
 
 Priorities: `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`.
 
@@ -387,6 +501,7 @@ step, framework or CDN is required.
 | `/student-issues.html` | `frontend/student-issues.html` |
 | `/submit-issue.html` | `frontend/submit-issue.html` |
 | `/student-issue-detail.html` | `frontend/student-issue-detail.html` |
+| `/profile.html` | `frontend/profile.html` |
 | `/feedback.html` | `frontend/feedback.html` |
 | `/staff-dashboard.html` | `frontend/staff-dashboard.html` |
 | `/staff-issues.html` | `frontend/staff-issues.html` |
@@ -416,7 +531,11 @@ Sign-in now redirects to the `dashboardRoute` returned by the Java login respons
 `frontend/js/app.js` applies the client-side route guard for presentation only; the
 backend repeats every authorization and ownership check. The staff Active/Completed
 filter in `frontend/js/staff.js` is a client-side view filter over backend data and does
-not change stored status or permissions. P7 added no API endpoint.
+not change stored status or permissions. P7 itself added no API endpoint; the later
+2026-11-30 gap-closure work added `PUT`/`DELETE /api/issues/{id}`,
+`POST /api/admin/administrators` and `GET /api/admin/reports/{fileName}`. The browser
+helper `api.js` supplies `deleteJson()` for owner withdrawal and `getText()` for the UTF-8
+text attachment download.
 
 ### P3 read-only ownership slice
 
@@ -428,6 +547,9 @@ before the role dashboards were built; the mutation endpoints followed in P4:
 | GET | `/api/issues/mine` | Student only; own reporter ID | 403 `FORBIDDEN` for staff/admin |
 | GET | `/api/issues/{id}` | Student owner, assigned staff, or admin | 403 `FORBIDDEN`, 404 `NOT_FOUND` |
 | GET | `/api/issues/{id}/history` | Same ownership rule | 403 `FORBIDDEN`, 404 `NOT_FOUND` |
+| PUT | `/api/issues/{id}` | Student reporter only; status `SUBMITTED` | 403 non-owner/wrong role, 400 after review |
+| DELETE | `/api/issues/{id}` | Student reporter only; status `SUBMITTED` | 403 non-owner/wrong role, 400 after review |
+| GET | `/api/admin/reports/{fileName}` | Administrator session; listed file name only | 401 no token, 403 wrong role, 400/404 unsafe or missing name |
 
 The browser helper `frontend/js/api.js` converts the documented error envelope into an
 `ApiError` carrying `status`, `code`, `message` and `field`; any 401 clears the token and

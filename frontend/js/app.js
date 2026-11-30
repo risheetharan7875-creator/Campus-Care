@@ -14,7 +14,8 @@
       ["/student-dashboard.html", "Dashboard"],
       ["/student-issues.html", "My issues"],
       ["/submit-issue.html", "Submit report"],
-      ["/feedback.html", "Feedback"]
+      ["/feedback.html", "Feedback"],
+      ["/profile.html", "My profile"]
     ],
     staff: [
       ["/staff-dashboard.html", "Dashboard"],
@@ -42,6 +43,8 @@
       nav: "student", active: "/student-issues.html" },
     "feedback": { title: "Student feedback", roles: ["STUDENT"], nav: "student",
       active: "/feedback.html" },
+    "profile": { title: "My profile", roles: ["STUDENT"], nav: "student",
+      active: "/profile.html" },
     "staff-dashboard": { title: "Maintenance dashboard", roles: ["MAINTENANCE_STAFF"],
       nav: "staff", active: "/staff-dashboard.html" },
     "staff-issues": { title: "Assigned issues", roles: ["MAINTENANCE_STAFF"], nav: "staff",
@@ -469,8 +472,12 @@
     });
   }
 
-  function renderShell(meta, user) {
-    var navKey = meta.nav === "auto"
+  /**
+   * Renders the shared header and the navigation for the signed-in role.
+   * A user who fails the page guard still sees only their own navigation.
+   */
+  function renderShell(meta, user, allowed) {
+    var navKey = meta.nav === "auto" || !allowed
       ? (user.role === "STUDENT" ? "student"
         : user.role === "MAINTENANCE_STAFF" ? "staff" : "admin")
       : meta.nav;
@@ -538,8 +545,9 @@
         window.location.assign("/login.html");
         return;
       }
-      var content = renderShell(meta, user);
-      if (!roleAllowed(meta.roles, user.role)) {
+      var allowed = roleAllowed(meta.roles, user.role);
+      var content = renderShell(meta, user, allowed);
+      if (!allowed) {
         content.innerHTML = notice("error", "You do not have permission to view this page.")
           + emptyState("Access restricted",
             "Use the navigation menu for your role.",

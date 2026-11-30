@@ -429,12 +429,16 @@ public class ApiRouter implements HttpHandler {
             handleAdminAnalytics(exchange, method);
             return;
         }
-        if ("/api/admin/reports".equals(path)) {
-            handleAdminReports(exchange, method, session);
+        if ("/api/admin/reports".equals(path) || path.startsWith("/api/admin/reports/")) {
+            handleAdminReports(exchange, method, path, session);
             return;
         }
         if ("/api/admin/feedback".equals(path)) {
             handleAdminFeedback(exchange, method);
+            return;
+        }
+        if ("/api/admin/administrators".equals(path)) {
+            handleAdminCreateAdministrator(exchange, method);
             return;
         }
         if ("/api/admin/users".equals(path)) {
@@ -491,6 +495,41 @@ public class ApiRouter implements HttpHandler {
                 JsonUtil.field("role", staff.getRole()),
                 JsonUtil.field("dashboardRoute", staff.getDashboardRoute()),
                 JsonUtil.field("message", "Maintenance staff account created.")));
+    }
+
+    /**
+     * Creates another administrator from an authenticated administrator session.
+     *
+     * @param exchange HTTP exchange with a bearer token and flat JSON body
+     * @param method HTTP method
+     * @throws IOException when the response cannot be written
+     * @throws ValidationException when a field is invalid or duplicated
+     * @throws StorageException when hashing or saving fails
+     */
+    private void handleAdminCreateAdministrator(HttpExchange exchange, String method)
+            throws IOException, ValidationException, StorageException {
+        if (!requireMethod(exchange, method, "POST")) {
+            return;
+        }
+        String body = readBody(exchange);
+        String password = JsonUtil.getString(body, "password");
+        String confirmation = JsonUtil.getString(body, "confirmPassword");
+        if (!password.equals(confirmation)) {
+            throw new ValidationException("Passwords do not match.", "confirmPassword");
+        }
+
+        Administrator admin = userManager.addAdministrator(
+                JsonUtil.getString(body, "fullName"),
+                JsonUtil.getString(body, "email"),
+                password,
+                JsonUtil.getString(body, "department"),
+                JsonUtil.getInt(body, "clearanceLevel", 1));
+        sendJson(exchange, HTTP_CREATED, JsonUtil.object(
+                JsonUtil.rawField("ok", "true"),
+                JsonUtil.field("userId", admin.getUserId()),
+                JsonUtil.field("role", admin.getRole()),
+                JsonUtil.field("dashboardRoute", admin.getDashboardRoute()),
+                JsonUtil.field("message", "Administrator account created.")));
     }
 
     /**
@@ -723,8 +762,9 @@ public class ApiRouter implements HttpHandler {
      * @param query raw query string, or null
      * @param name parameter name
      * @return decoded value, or empty string when absent
+     * @throws ValidationException when the encoded value cannot be decoded safely
      */
-    private static String queryParam(String query, String name) {
+    private static String queryParam(String query, String name) throws ValidationException {
         if (query == null || query.isEmpty()) {
             return "";
         }
@@ -732,7 +772,12 @@ public class ApiRouter implements HttpHandler {
         for (int i = 0; i < pairs.length; i++) {
             int equals = pairs[i].indexOf('=');
             if (equals > 0 && name.equals(pairs[i].substring(0, equals))) {
-                return URLDecoder.decode(pairs[i].substring(equals + 1), StandardCharsets.UTF_8);
+                try {
+                    return URLDecoder.decode(pairs[i].substring(equals + 1),
+                            StandardCharsets.UTF_8);
+                } catch (IllegalArgumentException exception) {
+                    throw new ValidationException("Malformed query parameter.", name);
+                }
             }
         }
         return "";
@@ -1157,21 +1202,34 @@ public class ApiRouter implements HttpHandler {
      *
      * @param exchange HTTP exchange with an administrator bearer token
      * @param method HTTP method
+     * @param path request path, including an optional file name
      * @param session authenticated administrator session
      * @throws IOException when the response cannot be written
-     * @throws ValidationException when the report type is invalid
+     * @throws ValidationException when the report type or file name is invalid
      * @throws AuthorizationException when the bearer header is missing
-     * @throws StorageException when the report cannot be written or listed
+     * @throws NotFoundException when a requested report file is missing
+     * @throws StorageException when the report cannot be written, read or listed
      */
-    private void handleAdminReports(HttpExchange exchange, String method, Session session)
-            throws IOException, ValidationException, AuthorizationException, StorageException {
+    private void handleAdminReports(HttpExchange exchange, String method, String path,
+            Session session) throws IOException, ValidationException, AuthorizationException,
+            NotFoundException, StorageException {
         if ("GET".equals(method)) {
+            if (path.startsWith("/api/admin/reports/")) {
+                String fileName = path.substring("/api/admin/reports/".length());
+                sendReportFile(exchange, fileName);
+                return;
+            }
             String[] reports = reportGenerator.listReports();
             String[] items = new String[reports.length];
             for (int i = 0; i < reports.length; i++) {
                 items[i] = JsonUtil.quote(reports[i]);
             }
             sendJson(exchange, HTTP_OK, JsonUtil.array(items));
+            return;
+        }
+        if (!"/api/admin/reports".equals(path)) {
+            sendError(exchange, HTTP_METHOD_NOT_ALLOWED, "METHOD_NOT_ALLOWED",
+                    "Method not allowed.", "");
             return;
         }
         if (!requireMethod(exchange, method, "POST")) {
@@ -1192,6 +1250,31 @@ public class ApiRouter implements HttpHandler {
                 JsonUtil.field("fileName", fileName),
                 JsonUtil.field("path", ReportGenerator.REPORTS_DIR + "/" + fileName),
                 JsonUtil.field("message", "Report saved.")));
+    }
+
+    /**
+     * Sends one validated report as a UTF-8 text attachment.
+     *
+     * @param exchange HTTP exchange with a bearer token
+     * @param fileName report file name from the URL
+     * @throws IOException when the response cannot be written
+     * @throws ValidationException when the file name is unsafe
+     * @throws NotFoundException when the report is not listed
+     * @throws StorageException when the report cannot be read
+     */
+    private void sendReportFile(HttpExchange exchange, String fileName) throws IOException,
+            ValidationException, NotFoundException, StorageException {
+        String content = reportGenerator.readReport(fileName);
+        byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
+        exchange.getResponseHeaders().set("Content-Type", "text/plain; charset=utf-8");
+        exchange.getResponseHeaders().set("X-Content-Type-Options", "nosniff");
+        exchange.getResponseHeaders().set("Cache-Control", "no-store");
+        exchange.getResponseHeaders().set("Content-Disposition",
+                "attachment; filename=\"" + fileName + "\"");
+        exchange.sendResponseHeaders(HTTP_OK, bytes.length);
+        try (OutputStream output = exchange.getResponseBody()) {
+            output.write(bytes);
+        }
     }
 
     /**
@@ -1301,6 +1384,10 @@ public class ApiRouter implements HttpHandler {
             handleIssueAi(exchange, method, session, aiIssueId);
             return;
         }
+        if (!remainder.contains("/") && ("PUT".equals(method) || "DELETE".equals(method))) {
+            handleOwnIssueMutation(exchange, method, session, remainder);
+            return;
+        }
         if (!requireMethod(exchange, method, "GET")) {
             return;
         }
@@ -1342,6 +1429,61 @@ public class ApiRouter implements HttpHandler {
             return;
         }
         sendJson(exchange, HTTP_OK, issueJson(issue));
+    }
+
+    /**
+     * Edits or withdraws a report that still belongs to the signed-in student.
+     *
+     * @param exchange HTTP exchange with a bearer token and optional JSON body
+     * @param method PUT to edit or DELETE to withdraw
+     * @param session authenticated session
+     * @param issueId issue ID taken from the path
+     * @throws IOException when the response cannot be written
+     * @throws ValidationException when a field, ownership or status is invalid
+     * @throws NotFoundException when the issue is missing
+     * @throws StorageException when saving fails
+     */
+    private void handleOwnIssueMutation(HttpExchange exchange, String method, Session session,
+            String issueId) throws IOException, ValidationException, NotFoundException,
+            StorageException {
+        if (!User.ROLE_STUDENT.equals(session.getRole())) {
+            sendError(exchange, HTTP_FORBIDDEN, "FORBIDDEN",
+                    "Only the reporting student can change this issue.", "");
+            return;
+        }
+        if (issueId.isEmpty() || issueId.contains("/")) {
+            sendError(exchange, HTTP_NOT_FOUND, "NOT_FOUND", "Unknown API endpoint.", "");
+            return;
+        }
+        CampusIssue existing = issueManager.findById(issueId);
+        if (existing == null) {
+            throw new NotFoundException("Issue not found.");
+        }
+        if (!existing.getReporterId().equals(session.getUserId())) {
+            sendError(exchange, HTTP_FORBIDDEN, "FORBIDDEN",
+                    "Only the reporting student can change this issue.", "");
+            return;
+        }
+
+        if ("PUT".equals(method)) {
+            String body = readBody(exchange);
+            CampusIssue updated = issueManager.editOwnIssue(issueId, session.getUserId(),
+                    JsonUtil.getString(body, "title"),
+                    JsonUtil.getString(body, "description"),
+                    JsonUtil.getString(body, "category"),
+                    JsonUtil.getString(body, "location"));
+            sendJson(exchange, HTTP_OK, JsonUtil.object(
+                    JsonUtil.rawField("issue", issueJson(updated)),
+                    JsonUtil.field("message", "Report updated.")));
+            return;
+        }
+
+        issueManager.withdrawOwnIssue(issueId, session.getUserId());
+        assignmentManager.removeByIssue(issueId);
+        sendJson(exchange, HTTP_OK, JsonUtil.object(
+                JsonUtil.rawField("ok", "true"),
+                JsonUtil.field("issueId", issueId),
+                JsonUtil.field("message", "Report withdrawn.")));
     }
 
     /**
@@ -1715,20 +1857,29 @@ public class ApiRouter implements HttpHandler {
     }
 
     /**
-     * Builds a user summary without password data.
+     * Builds a user summary without password data. Student summaries also include
+     * the immutable matric number and editable residential college.
      *
      * @param user user to describe
      * @return JSON object text
      */
     private String userJson(User user) {
-        return JsonUtil.object(
-                JsonUtil.field("userId", user.getUserId()),
-                JsonUtil.field("fullName", user.getFullName()),
-                JsonUtil.field("email", user.getEmail()),
-                JsonUtil.field("role", user.getRole()),
-                JsonUtil.field("dashboardRoute", user.getDashboardRoute()),
-                JsonUtil.field("description", user.describeRole()),
-                JsonUtil.field("permissions", user.getPermissions()));
+        StringBuilder json = new StringBuilder("{");
+        json.append(JsonUtil.field("userId", user.getUserId())).append(",");
+        json.append(JsonUtil.field("fullName", user.getFullName())).append(",");
+        json.append(JsonUtil.field("email", user.getEmail())).append(",");
+        json.append(JsonUtil.field("role", user.getRole())).append(",");
+        json.append(JsonUtil.field("dashboardRoute", user.getDashboardRoute())).append(",");
+        json.append(JsonUtil.field("description", user.describeRole())).append(",");
+        json.append(JsonUtil.field("permissions", user.getPermissions()));
+        if (user instanceof Student) {
+            Student student = (Student) user;
+            json.append(",").append(JsonUtil.field("matricNumber",
+                    student.getMatricNumber()));
+            json.append(",").append(JsonUtil.field("residentialCollege",
+                    student.getResidentialCollege()));
+        }
+        return json.append("}").toString();
     }
 
     /**

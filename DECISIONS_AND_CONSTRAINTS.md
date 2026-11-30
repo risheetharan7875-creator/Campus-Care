@@ -1,6 +1,6 @@
 # DECISIONS_AND_CONSTRAINTS.md — CampusCare
 
-This file records every architecture/project decision, its source and its approval status. It is the canonical registry referenced by all other documents. `CONFIRMED` means the value came directly from the user brief or the FOP template. `APPROVED` means the team recommended it and the user accepted it on 2026-11-27. `OPEN` means a decision is still required. D-06 was later changed by explicit user approval on 2026-11-28; see §1 and §2.4.
+This file records every architecture/project decision, its source and its approval status. It is the canonical registry referenced by all other documents. `CONFIRMED` means the value came directly from the user brief or the FOP template. `APPROVED` means the team recommended it and the user accepted it on 2026-11-27. `OPEN` means a decision is still required. D-06 was later changed by explicit user approval on 2026-11-28; see §1 and §2.4. Section 6 records implementation-derived behaviour facts; those rows are not decisions.
 
 ## Approval record
 
@@ -31,7 +31,7 @@ The user gave blanket approval on 2026-11-27. All recommended defaults in this r
 | D-19 | Exact categories and statuses are those in `docs/DATA_SCHEMA.md`. | CONFIRMED | Explicitly listed in the brief. |
 | D-20 | AI output is advisory; administrator retains final control over priority, assignment and resolution. | CONFIRMED | Explicit AI requirement. |
 | D-21 | Inheritance, polymorphism and custom exceptions beyond AI are treated as **mandatory**, despite the early brief calling them optional/rubric-only. | CONFLICT RESOLVED | The later “Mandatory academic requirements” list explicitly requires an inheritance hierarchy, overridden methods, runtime polymorphism and custom exceptions. The stricter later requirement wins. |
-| D-22 | Free public host: **Oracle Cloud Always Free** ARM VM with an attached Always Free block volume, Caddy TLS edge and GitHub-based updates. `bindHost=0.0.0.0` is an opt-in deployment value; D-08 loopback default is unchanged. | WITHDRAWN by user on 2026-11-28; local-only deployment retained | The research and prepared artifacts remain valid, but the user declined the mandatory card/phone identity verification and chose to stay local. No account, billing instrument, DNS record, VM, volume, certificate or public URL exists. Do not deploy or claim public availability. See `docs/DEPLOYMENT_ARCHITECTURE.md` §4 and `docs/DEPLOYMENT_GUIDE.md` §12. |
+| D-22 | Public deployment: **cancelled and removed from the plan** on 2026-11-30. CampusCare is local-only. | CANCELLED / NOT IN PLAN | No hosting account, billing instrument, DNS record, VM, certificate or public URL will be created. Historical research artifacts are retired and must not be executed without a new explicit decision. |
 
 ## 2. Conflicts and how they were handled
 
@@ -104,3 +104,30 @@ If any decision in this registry changes, update in the same commit:
 - `docs/DEPLOYMENT_GUIDE.md` (configuration)
 - `config.example.txt` (non-secret endpoint/model values)
 - `docs/REAL_AI_VERIFICATION.md` (verification runbook)
+
+## 6. Implementation-derived behaviour recorded 2026-11-30 (not new decisions)
+
+The rows below describe behaviour already implemented and tested in the local
+working tree. They are recorded for documentation consistency only: they are not
+user-approved decisions, they do not create a D-23, and they do not change
+D-01–D-22, the seven status names, categories, role names, capacities, port or AI
+limits. Q7, Q8 and Q9 remain deferred.
+
+| ID | Recorded behaviour | Boundary preserved | Evidence |
+|---|---|---|---|
+| IMPL-01 | `PUT /api/issues/{id}` lets the reporter edit title, description, category and location while the issue is `SUBMITTED`; Java validates every field, refreshes `updatedAt` and writes an `EDIT` history row. | Student role and reporter ownership required; no status change; Edit report control in `student-issue-detail.html` with `js/student.js` | TC-STU-07a, TC-STU-07b, TC-UI-11; `docs/evidence/2026-11-30_full_api_output.txt` |
+| IMPL-02 | `DELETE /api/issues/{id}` withdraws by deleting the whole issue and its related history, feedback, AI analysis and assignment rows with plain-array shift-left loops; no `WITHDRAWN` status exists. | Same role/ownership/`SUBMITTED` guards; seven fixed statuses unchanged; confirmation in the detail page and “Report withdrawn.” for `?withdrawn=1` on `student-issues.html`; no user-delete loop | TC-STU-07b, TC-STU-07c, TC-ARR-04, TC-UI-11; same API evidence |
+| IMPL-03 | `POST /api/admin/administrators` creates an administrator with a PBKDF2 salted hash; role is forced to `ADMINISTRATOR`; confirmation, department 2–100, clearance 1–5 and duplicate-email validation run in Java; form in `admin-staff.html` with `js/admin.js`. | Shared admin guard; no new role and no user-delete loop; role spoof in the body is ignored | TC-ADM-02c, TC-UI-12; same API evidence |
+| IMPL-04 | `GET /api/admin/reports/{fileName}` returns the report as a UTF-8 `text/plain` attachment with `nosniff` and `no-store` headers; `ReportGenerator.readReport` accepts only names from `File.list()`-based `listReports()` and rejects empty, traversal (`..`, `/`, `\`) and unlisted names. | Admin bearer session required; read-only, so no persistence change; no public URL and D-22 stays CANCELLED / NOT IN PLAN | TC-ADM-09b, TC-SEC-04, TC-UI-13; same API evidence |
+
+Fresh local evidence: `docs/evidence/2026-11-30_full_api_output.txt` records
+78 PASS / 0 FAIL and supersedes the earlier 71/71 total;
+`docs/evidence/2026-11-30_gap_gui_output.txt` records the new browser journeys
+with zero uncaught JavaScript errors and expected 404s only for withdrawn or
+missing issue IDs; `docs/evidence/2026-11-30_downloaded_report.txt` is a
+370-byte downloaded report copy; `docs/evidence/2026-11-30_static_gaps_output.txt`
+records a clean Java 17 `-Xlint:all` compile (28 sources, 29 classes), seven
+`node --check` passes and zero forbidden collection declarations or imports.
+The historical redacted P8 Gemini verification (21/21) remains valid; no fresh
+real-provider success, NetBeans compile, four-member UAT or real-device mobile
+emulation is claimed in this engagement. Public deployment remains cancelled.

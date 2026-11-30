@@ -296,6 +296,9 @@
       document.getElementById("status").value = "";
       load();
     });
+    if (cc.queryParam("withdrawn") === "1") {
+      cc.alert("success", "Report withdrawn.");
+    }
     load().then(function () { finish(context); });
   };
 
@@ -331,6 +334,38 @@
       }
       html += "</div>";
       html += cc.issueSummary(issue);
+      var canEdit = issue.status === "SUBMITTED";
+      if (canEdit) {
+        var categoryOptions = "";
+        for (var c = 0; c < cc.CATEGORIES.length; c++) {
+          categoryOptions += "<option value=\"" + cc.esc(cc.CATEGORIES[c]) + "\""
+            + (cc.CATEGORIES[c] === issue.category ? " selected" : "") + ">"
+            + cc.esc(cc.CATEGORIES[c]) + "</option>";
+        }
+        html += "<section class=\"card\"><div class=\"section-head\">"
+          + "<h2>Manage your report</h2><div class=\"inline-actions\">"
+          + "<button type=\"button\" class=\"button button--secondary\" id=\"edit-issue\">"
+          + "Edit report</button>"
+          + "<button type=\"button\" class=\"button button--destructive\" id=\"withdraw-issue\">"
+          + "Withdraw report</button></div></div>"
+          + "<form id=\"edit-issue-form\" class=\"form-card\" hidden novalidate>"
+          + "<div class=\"field\"><label for=\"edit-title\">Title (5–120 characters)</label>"
+          + "<input id=\"edit-title\" type=\"text\" maxlength=\"120\" required>"
+          + "<span class=\"field-error\" data-error=\"title\" role=\"alert\"></span></div>"
+          + "<div class=\"field\"><label for=\"edit-description\">Description</label>"
+          + "<textarea id=\"edit-description\" rows=\"5\" maxlength=\"2000\" required></textarea>"
+          + "<span class=\"field-error\" data-error=\"description\" role=\"alert\"></span></div>"
+          + "<div class=\"field-grid\"><div class=\"field\">"
+          + "<label for=\"edit-category\">Category</label>"
+          + "<select id=\"edit-category\">" + categoryOptions + "</select></div>"
+          + "<div class=\"field\"><label for=\"edit-location\">Location</label>"
+          + "<input id=\"edit-location\" type=\"text\" maxlength=\"120\" required>"
+          + "<span class=\"field-error\" data-error=\"location\" role=\"alert\"></span></div></div>"
+          + "<div class=\"form-actions\"><button type=\"submit\" class=\"button button--primary\""
+          + " id=\"save-issue\">Save changes</button></div></form>"
+          + "<p class=\"muted\">Editing and withdrawal are available only while the report is"
+          + " still SUBMITTED. Withdrawal removes the report and its history.</p></section>";
+      }
       html += "<section class=\"card\"><h2>Status and action history</h2>"
         + cc.timeline(history) + "</section>";
       html += "<section class=\"card\"><div class=\"section-head\">"
@@ -342,6 +377,79 @@
       root.innerHTML = html;
       if (cc.queryParam("created") === "1") {
         cc.alert("success", "Issue submitted successfully.");
+      }
+      if (canEdit) {
+        document.getElementById("edit-title").value = issue.title || "";
+        document.getElementById("edit-description").value = issue.description || "";
+        document.getElementById("edit-category").value = issue.category || "Other";
+        document.getElementById("edit-location").value = issue.location || "";
+        var editForm = document.getElementById("edit-issue-form");
+        document.getElementById("edit-issue").addEventListener("click", function () {
+          editForm.hidden = !editForm.hidden;
+        });
+        document.getElementById("withdraw-issue").addEventListener("click", function (event) {
+          cc.confirmModal({
+            title: "Withdraw report",
+            message: "This permanently removes the report and its history.",
+            confirmLabel: "Withdraw",
+            destructive: true
+          }).then(function (confirmed) {
+            if (!confirmed) {
+              return null;
+            }
+            return cc.withBusy(event.currentTarget, "Withdrawing…", function () {
+              return cc.api.deleteJson("/api/issues/" + encodeURIComponent(issue.issueId));
+            });
+          }).then(function (result) {
+            if (result) {
+              window.location.assign("/student-issues.html?withdrawn=1");
+            }
+          }).catch(function (error) {
+            fail(context, error);
+          });
+        });
+        editForm.addEventListener("submit", function (event) {
+          event.preventDefault();
+          var form = event.target;
+          var title = document.getElementById("edit-title").value.trim();
+          var description = document.getElementById("edit-description").value.trim();
+          var location = document.getElementById("edit-location").value.trim();
+          function setError(field, message) {
+            var element = form.querySelector("[data-error=\"" + field + "\"]");
+            if (element) {
+              element.textContent = message || "";
+            }
+          }
+          setError("title", "");
+          setError("description", "");
+          setError("location", "");
+          if (title.length < 5 || title.length > 120) {
+            setError("title", "Use 5 to 120 characters.");
+          }
+          if (description.length < 10 || description.length > 2000) {
+            setError("description", "Use 10 to 2000 characters.");
+          }
+          if (location.length < 3 || location.length > 120) {
+            setError("location", "Use 3 to 120 characters.");
+          }
+          if (title.length < 5 || title.length > 120 || description.length < 10
+              || description.length > 2000 || location.length < 3 || location.length > 120) {
+            return;
+          }
+          cc.withBusy(document.getElementById("save-issue"), "Saving…", function () {
+            return cc.api.putJson("/api/issues/" + encodeURIComponent(issue.issueId), {
+              title: title,
+              description: description,
+              category: document.getElementById("edit-category").value,
+              location: location
+            });
+          }).then(function () {
+            cc.alert("success", "Your report has been updated.");
+            window.location.reload();
+          }).catch(function (error) {
+            fail(context, error);
+          });
+        });
       }
       document.getElementById("summarise").addEventListener("click", function (event) {
         cc.aiAction(event.currentTarget, "/api/ai/summary", { issueId: issue.issueId },
@@ -445,6 +553,85 @@
       }).catch(function (error) {
         fail(context, error);
       });
+    });
+  };
+
+  /**
+   * Own-profile view with editable name/college and immutable identity fields.
+   */
+  pages["profile"] = function (context) {
+    var cc = window.CC;
+    var root = context.root;
+    root.innerHTML = "<section class=\"card\">" + cc.skeleton(4) + "</section>";
+
+    return cc.api.getJson("/api/profile").then(function (profile) {
+      if (!profile) {
+        fail(context, null);
+        return;
+      }
+      root.innerHTML = "<div class=\"submit-layout\">"
+        + "<form id=\"profile-form\" class=\"card form-card\" novalidate>"
+        + "<h2>Your details</h2>"
+        + "<div class=\"field\"><label for=\"fullName\">Full name (required)</label>"
+        + "<input id=\"fullName\" name=\"fullName\" type=\"text\" maxlength=\"100\" required>"
+        + "<span class=\"field-error\" data-error=\"fullName\" role=\"alert\"></span></div>"
+        + "<div class=\"field\"><label for=\"residentialCollege\">Residential college"
+        + " (required)</label>"
+        + "<input id=\"residentialCollege\" name=\"residentialCollege\" type=\"text\""
+        + " maxlength=\"100\" required>"
+        + "<span class=\"field-error\" data-error=\"residentialCollege\" role=\"alert\"></span></div>"
+        + "<div class=\"field-grid\">"
+        + "<div class=\"field\"><label for=\"email\">Institutional email (immutable)</label>"
+        + "<input id=\"email\" type=\"text\" readonly></div>"
+        + "<div class=\"field\"><label for=\"matricNumber\">Matric number (immutable)</label>"
+        + "<input id=\"matricNumber\" type=\"text\" readonly></div></div>"
+        + "<div class=\"form-actions\"><button type=\"submit\" class=\"button button--primary\""
+        + " id=\"save-profile\">Save changes</button>"
+        + "<a class=\"button button--secondary\" href=\"/student-dashboard.html\">Cancel</a>"
+        + "</div></form>"
+        + "<aside class=\"card ai-panel\" aria-labelledby=\"profile-summary-title\">"
+        + "<h2 id=\"profile-summary-title\">Account</h2>"
+        + "<p class=\"muted\">Your role and identity are managed by the university"
+        + " and the administrator. Only your name and college can be changed here.</p>"
+        + "<dl class=\"detail-list\"><dt>User ID</dt><dd id=\"profile-id\">—</dd>"
+        + "<dt>Role</dt><dd id=\"profile-role\">—</dd></dl>"
+        + "</aside></div>";
+
+      document.getElementById("fullName").value = profile.fullName || "";
+      document.getElementById("residentialCollege").value = profile.residentialCollege || "";
+      document.getElementById("email").value = profile.email || "";
+      document.getElementById("matricNumber").value = profile.matricNumber || "—";
+      document.getElementById("profile-id").textContent = profile.userId || "—";
+      document.getElementById("profile-role").textContent =
+        cc.ROLE_LABELS[profile.role] || profile.role || "—";
+
+      document.getElementById("profile-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        var name = document.getElementById("fullName").value.trim();
+        var college = document.getElementById("residentialCollege").value.trim();
+        if (!name || !college) {
+          cc.alert("error", "Enter both your full name and residential college.");
+          return;
+        }
+        cc.withBusy(document.getElementById("save-profile"), "Saving…", function () {
+          return cc.api.putJson("/api/profile", {
+            fullName: name,
+            residentialCollege: college
+          });
+        }).then(function (updated) {
+          cc.alert("success", "Your profile has been updated.");
+          if (updated) {
+            document.getElementById("fullName").value = updated.fullName || name;
+            document.getElementById("residentialCollege").value =
+              updated.residentialCollege || college;
+          }
+        }).catch(function (error) {
+          fail(context, error);
+        });
+      });
+      finish(context);
+    }).catch(function (error) {
+      fail(context, error);
     });
   };
 })();

@@ -1,5 +1,9 @@
 # DEPLOYMENT_GUIDE.md — CampusCare
 
+> **RETIRED / HISTORICAL ONLY.** Public deployment was cancelled and removed from the plan on
+> 2026-11-30. Sections 12–14 are retained only as an audit record and must not be executed.
+> CampusCare is local-only; use this guide only for local JDK, server and config instructions.
+
 ## 1. Required JDK and tools
 
 | Requirement | Version / note |
@@ -211,12 +215,12 @@ report and video work from the current P8 scope; see `DEVELOPMENT_ROADMAP.md` §
 - [ ] Reports and `ai_log.txt` created on disk.
 - [ ] No real key or personal data in ZIP.
 
-## 12. Free public deployment — prepared artifacts, withdrawn by user
+## 12. Historical public-deployment artifacts — retired, not part of the plan
 
-**Status:** research and local artifacts are complete. D-22 was approved and then WITHDRAWN
-by the user on 2026-11-28 because Oracle's card/phone verification was unacceptable. The
-project is local-only by explicit choice. No account, billing instrument, DNS record, VM,
-volume, certificate or public URL has been created, and the artifacts below are unused.
+**Status:** public deployment was cancelled and removed from the plan on 2026-11-30. The
+research and local artifacts below are retained only as a historical audit record and must
+not be executed. The project is local-only by explicit choice. No account, billing instrument,
+DNS record, VM, volume, certificate or public URL exists.
 This section is retained as a reversible runbook if the decision is ever reopened. The
 honest host comparison is in [`DEPLOYMENT_ARCHITECTURE.md`](DEPLOYMENT_ARCHITECTURE.md).
 

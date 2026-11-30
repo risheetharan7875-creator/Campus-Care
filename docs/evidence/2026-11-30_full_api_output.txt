@@ -1,0 +1,86 @@
+﻿CampusCare full isolated test run (2026-11-30)
+Workspace: C:\Users\Risheetharan\AppData\Local\Temp\opencode\campuscare_gaptest
+Build: C:\Users\Risheetharan\Campus-Care\build_gaps (javac --release 17 -Xlint:all, 28 sources, 0 warnings)
+Config: isolated config.txt, apiKey blank, serverPort=8097, dataDir=data
+Seed: four documented fictional accounts from data/users.txt (no real key, no project data touched)
+
+PASS | ENV-01 | Build directory with 28 compiled classes exists
+PASS | TC-API-01 | Health endpoint 200 with OK
+PASS | TC-FIO-05 | Config parsed from isolated config.txt
+PASS | TC-UI-00a | Root serves HTML GUI
+PASS | TC-UI-00b | CSS served with correct MIME
+PASS | TC-UI-00c | JS served with correct MIME
+PASS | TC-SEC-06a | Encoded traversal to config.txt rejected
+PASS | TC-API-04a | Wrong method on login returns 405
+PASS | TC-SEC-01a | Missing token returns 401 AUTH_REQUIRED
+PASS | TC-AUTH-02a | Student login 200 with role and route
+PASS | TC-AUTH-02b | Staff login 200 with staff route
+PASS | TC-AUTH-02c | Admin login 200 with admin route
+PASS | TC-AUTH-02b-negative | Wrong password 401 generic message
+PASS | TC-AUTH-01 | Register returns 201 with next student ID and forced STUDENT role
+PASS | TC-AUTH-01b | Duplicate email 409 with field email
+PASS | TC-FIX-02 | Spaced password registration and login both succeed
+PASS | TC-AUTH-03 | Logout revokes token; reuse returns 401
+PASS | TC-STU-01 | Profile GET/PUT 200; email and matric immutable
+PASS | TC-STU-02 | Valid issue 201 SUBMITTED/MEDIUM
+PASS | TC-STU-05a | Initial SUBMIT history entry created
+PASS | TC-STU-02b | Invalid category 400 field category
+PASS | TC-STU-02c | Title boundary 4/5/120/121 => 400/201/201/400
+PASS | BOUND-DESC | Description boundary 9/10/2000/2001 => 400/201/201/400
+PASS | BOUND-LOC | Location boundary 2/3/120/121 => 400/201/201/400
+PASS | TC-STU-03 | Own issues list contains only reporter issues
+PASS | TC-STU-04 | Filters return matching own issues; no match [] and invalid filter 400
+PASS | TC-API-05 | Malformed percent escape rejected with HTTP 400
+PASS | TC-SEC-02 | Student B cannot read student A issue (403)
+PASS | TC-FIX-01 | Student B AI request on student A issue denied 403
+PASS | TC-SEC-03a | Student denied admin users (403)
+PASS | TC-SEC-03b | Staff denied admin analytics (403)
+PASS | TC-STU-07a | Owner edit validates category, saves fields and records EDIT history
+PASS | TC-STU-07b | Edit/withdraw blocked once status leaves SUBMITTED
+PASS | TC-STU-07c | Withdrawal removes owner issue, denies others and returns 404 afterwards
+PASS | TC-ARR-04 | Shift-left deletion removes issue and child history rows without gaps
+PASS | TC-ADM-01a | Admin user list has no hashes or salts
+PASS | TC-ADM-01b | Inactive staff account cannot log in
+PASS | TC-ADM-01c | Admin cannot deactivate self (400)
+PASS | TC-ADM-02a | Staff creation 201; body role spoof ignored
+PASS | TC-ADM-02b | Duplicate staff email 409
+PASS | TC-ADM-02c | Admin creation forces ADMINISTRATOR role and rejects mismatch, duplicate and student caller
+PASS | TC-ADM-03 | Admin sees all issues
+PASS | TC-ADM-04 | Combined filters work; invalid priority 400
+PASS | TC-ADM-05 | Priority CRITICAL 200; URGENT 400
+PASS | TC-ADM-07a | Illegal SUBMITTED -> CLOSED returns 400
+PASS | TC-ADM-07b | Legal SUBMITTED -> UNDER_REVIEW returns 200
+PASS | TC-ADM-06 | Assign: inactive 400, active 201, duplicate 409, GET 405
+PASS | TC-STF-03 | Accept 201 -> IN_PROGRESS; second accept 400
+PASS | TC-ADM-06b | Reassign IN_PROGRESS issue 201; old record REASSIGNED
+PASS | TC-STF-01 | Staff queue shows only reassigned staff issue
+PASS | TC-STF-02 | Former staff cannot view reassigned issue (403)
+PASS | TC-STF-05 | Progress 10/1000 accepted, 1001 rejected; accept 201
+PASS | TC-STF-06 | Two maintenance actions recorded
+PASS | TC-STF-07 | Resolve 201 -> RESOLVED
+PASS | TC-STF-04 | Decline 9 rejected, 10 accepted; issue UNDER_REVIEW; pre-accept resolve 400
+PASS | TC-STF-07b | Second assign/accept/resolve chain succeeds
+PASS | TC-FIX-03 | Reopen RESOLVED -> IN_PROGRESS syncs assignment to ACCEPTED
+PASS | TC-STF-08 | Work history only own completed records
+PASS | TC-STU-06 | Feedback: before resolution 400, rating 0/6 400, rating 5 201, duplicate 409
+PASS | TC-SEC-02b | Student B cannot give feedback on A issue (403)
+PASS | TC-ADM-10 | Admin feedback review shows rating and comment
+PASS | TC-ADM-07c | Legal RESOLVED -> CLOSED 200
+PASS | TC-ADM-08 | Analytics total equals stored issue count
+PASS | TC-ADM-09 | Three reports saved and listed; traversal/missing type rejected
+PASS | TC-FIO-06 | Generated report exists on disk with D-14 name
+PASS | TC-ADM-09b | Authenticated download returns UTF-8 text attachment with report content
+PASS | TC-SEC-04 | Download requires admin session; traversal, missing name and wrong method rejected
+PASS | TC-AI-08a | All six AI endpoints fall back 200 aiAvailable:false with advisory flag and empty analysisId
+PASS | TC-AI-09a | FALLBACK lines appended to ai_log.txt
+PASS | TC-AI-08b | Non-AI feature still works after AI fallback
+PASS | TC-AI-10 | 11th AI call in 10-minute window returns 429
+PASS | TC-AI-07a | Admin AI history 200; student 403
+PASS | TC-AI-05 | Issue AI analyses visible to owner, denied to non-owner
+PASS | TC-SEC-05 | No plaintext password in users.txt; hashes are hex
+PASS | TC-SEC-04a | No credential material in API responses or server log
+PASS | TC-FIO-02 | Restart keeps issues/feedback/reports/profile; old token 401
+PASS | TC-REG-01 | Post-restart submit still succeeds
+PASS | TC-FIO-04 | Corrupt users.txt line skipped; startup and login still work with WARN
+
+TOTAL PASS=78 FAIL=0

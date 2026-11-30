@@ -1,0 +1,13 @@
+﻿CampusCare static gates (2026-11-30, final after UI guard fix)
+Command: javac --release 17 -Xlint:all -encoding UTF-8 -d build_verify <28 sources>
+(no compiler output)
+JAVAC_EXIT=0
+
+Command: node --check on every frontend/js/*.js
+NODE_CHECK admin.js=0
+NODE_CHECK ai.js=0
+NODE_CHECK api.js=0
+NODE_CHECK app.js=0
+NODE_CHECK auth.js=0
+NODE_CHECK staff.js=0
+NODE_CHECK student.js=0

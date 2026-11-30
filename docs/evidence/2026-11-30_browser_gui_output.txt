@@ -1,0 +1,73 @@
+CampusCare browser GUI verification (2026-11-30)
+Server: isolated workspace, http://127.0.0.1:8093/, blank AI key, seed users only
+Browser: in-app Chromium; console checked for level=error after each journey
+
+TC-UI-00  Landing page loaded; health badge showed "API OK" and message
+          "The Java backend is responding normally." No console errors.
+          Defect found and fixed: app.js refreshSession() assumed session elements
+          removed by the redesigned index.html; null-safe setHidden/showSignedOut()
+          helpers were added and the page re-checked with zero console errors.
+
+TC-UI-01  Student login ahmad@student.edu.my redirected to
+          /student-dashboard.html; dashboard rendered role-specific navigation.
+TC-UI-05  Submit report form: empty submit showed "Please correct the highlighted
+          fields."; valid report "Lamp out in Block A corridor" created ISS0001 with
+          SUBMITTED / MEDIUM / Electrical / Block A, Level 2; SUBMIT history entry
+          visible; AI fallback banner "AI assistance is temporarily unavailable.
+          You can continue without it." appeared. No console errors.
+
+TC-UI-01  Staff login ravi@staff.edu.my redirected to /staff-dashboard.html;
+          "No assigned work" empty state rendered. No console errors.
+TC-UI-01  Admin login admin@campus.edu.my redirected to /admin-dashboard.html;
+          analytics tables listed the submitted ISS0001. No console errors.
+
+TC-UI-10  Student profile GUI at /profile.html rendered full name "Ahmad Student",
+          residential college "Rumah Universiti", immutable email
+          "ahmad@student.edu.my" and matric "A23A0001"; "My profile" link present
+          in student navigation. Saving "Ahmad GUI Verified" / "Kolej GUI" showed
+          "Your profile has been updated." and persisted the values in the isolated
+          users.txt record STU0001. No console errors.
+
+TC-UI-02  Responsive check of /profile.html inside a 390 px iframe:
+          documentElement.scrollWidth=375, clientWidth=375, body.scrollWidth=375
+          (no horizontal overflow).
+
+TC-UI-04  Direct cross-role navigation by a signed-in student to
+          /admin-dashboard.html showed "You do not have permission to view this page."
+          and the Access restricted panel. Defect found: the guard rendered the
+          admin navigation because it used the requested page's nav key. Fixed by
+          passing the role-allowed result into renderShell() and deriving nav from
+          the signed-in role when access is denied. Re-test showed only the student
+          links Dashboard, My issues, Submit report, Feedback and My profile.
+
+TC-UI-06  Admin issue review of ISS0001 in /admin-issues.html: Save priority changed
+          MEDIUM to HIGH; Apply status with note "GUI triage verified" changed
+          SUBMITTED to UNDER_REVIEW; Assign technician with confirmation dialog
+          assigned STF0001 and moved the issue to ASSIGNED. History showed all four
+          actions with ADM0001. "Suggest priority" showed the AI fallback banner;
+          admin final priority remained HIGH. No console errors.
+
+TC-UI-07  Staff task /staff-task.html?id=ISS0001: Accept task changed ASSIGNED to
+          IN_PROGRESS; progress note, maintenance action and resolution remarks were
+          saved; Resolve issue changed the status to RESOLVED. assignments.txt recorded
+          both notes, remarks and COMPLETED. The Completed filter in
+          /staff-issues.html showed only ISS0001. No console errors.
+
+TC-UI-05  Student issue detail showed the full status/action history and resolution
+          remarks. Feedback submission recorded rating 5 and comment "The corridor
+          is bright again. Thank you."; a second submission showed "Feedback was
+          already submitted." from the backend 409. No console errors.
+
+TC-UI-08  Admin user list showed all five seed accounts with no hashes/salts. Empty
+          staff creation showed "Please correct the highlighted fields."; valid
+          creation of "GUI Created Staff" (gui.staff@campus.edu.my) showed the success
+          message and listed the new staff row. Reports page analytics showed 1
+          RESOLVED, 1 Electrical and 1 HIGH issue; generating Issues saved
+          issues_20261130_125259.txt and listed it under Saved reports. AI insights
+          Generate insights and Generate summary both showed the advisory fallback
+          banner. Feedback review showed FBK0001 for ISS0001 with rating 5 / 5 and
+          the saved comment. No console errors.
+
+All browser observations above were made against the current frontend files after the
+null-safety, profile-screen, query-safe and cross-role-nav fixes. No real API key or
+project data file was used.

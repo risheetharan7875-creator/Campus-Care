@@ -1,0 +1,21 @@
+﻿CampusCare static gates - 2026-11-30 gap-closure re-test
+Command: javac --release 17 -Xlint:all -encoding UTF-8 -d build_gaps <28 sources>
+JAVAC_EXIT=0
+SOURCE_COUNT=28
+CLASS_COUNT=29
+
+JavaScript syntax (node --check, all files under frontend/js):
+NODE_CHECK admin.js=0
+NODE_CHECK ai.js=0
+NODE_CHECK api.js=0
+NODE_CHECK app.js=0
+NODE_CHECK auth.js=0
+NODE_CHECK staff.js=0
+NODE_CHECK student.js=0
+
+Application object stores remain plain arrays with counters:
+FORBIDDEN_COLLECTION_DECLARATIONS=0
+FORBIDDEN_COLLECTION_IMPORTS=0
+Allowed File.list()/String.split() buffers are present; no java.util collection store exists.
+
+RUN_AT=2026-11-30 13:27:11

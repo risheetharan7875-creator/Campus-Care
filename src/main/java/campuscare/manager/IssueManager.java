@@ -15,7 +15,8 @@ import java.util.Locale;
  * Owns the issue, history, feedback and AI-analysis arrays and counters.
  *
  * <p>Every mutation saves the affected store immediately. All searches use
- * plain loops over the valid part of each array.</p>
+ * plain loops over the valid part of each array, and withdrawal uses shift-left
+ * deletion on the issue and child-record arrays.</p>
  */
 public class IssueManager {
 
@@ -98,6 +99,67 @@ public class IssueManager {
         saveIssues();
         saveHistory();
         return issue;
+    }
+
+    /**
+     * Edits the four reporter-owned fields of an issue that is still SUBMITTED.
+     *
+     * @param issueId issue ID
+     * @param reporterId signed-in student ID
+     * @param title replacement title
+     * @param description replacement description
+     * @param category replacement fixed category
+     * @param location replacement campus location
+     * @return updated issue
+     * @throws ValidationException when the reporter, field or status is invalid
+     * @throws NotFoundException when the issue is missing
+     * @throws StorageException when saving fails
+     */
+    public CampusIssue editOwnIssue(String issueId, String reporterId, String title,
+            String description, String category, String location)
+            throws ValidationException, NotFoundException, StorageException {
+        CampusIssue issue = requireOwnSubmittedIssue(issueId, reporterId);
+        String checkedTitle = InputValidator.requireTitle(title);
+        String checkedDescription = InputValidator.requireDescription(description);
+        String checkedCategory = InputValidator.requireCategory(category);
+        String checkedLocation = InputValidator.requireLocation(location);
+
+        String now = FileManager.now();
+        issue.setTitle(checkedTitle);
+        issue.setDescription(checkedDescription);
+        issue.setCategory(checkedCategory);
+        issue.setLocation(checkedLocation);
+        issue.setUpdatedAt(now);
+        addHistory(new IssueHistory(generateHistoryId(), issueId, reporterId, "EDIT",
+                issue.getStatus(), issue.getStatus(), "Reporter updated report details", now));
+        saveIssues();
+        saveHistory();
+        return issue;
+    }
+
+    /**
+     * Withdraws a SUBMITTED issue and its related child records.
+     *
+     * <p>The issue and every history, feedback and AI row for that ID are removed
+     * with shift-left loops. The ID may be reused because no related record
+     * remains; fixed statuses are unchanged because withdrawal is a deletion,
+     * not an invented status transition.</p>
+     *
+     * @param issueId issue ID
+     * @param reporterId signed-in student ID
+     * @throws ValidationException when the reporter or status is invalid
+     * @throws NotFoundException when the issue is missing
+     * @throws StorageException when saving fails
+     */
+    public void withdrawOwnIssue(String issueId, String reporterId)
+            throws ValidationException, NotFoundException, StorageException {
+        requireOwnSubmittedIssue(issueId, reporterId);
+        removeIssueById(issueId);
+        removeHistoriesByIssue(issueId);
+        removeFeedbackByIssue(issueId);
+        removeAnalysesByIssue(issueId);
+        fileManager.log("INFO", "Issue " + issueId + " withdrawn by " + reporterId + ".");
+        saveAll();
     }
 
     /**
@@ -496,6 +558,28 @@ public class IssueManager {
     }
 
     /**
+     * Requires that an issue belongs to the caller and is still editable.
+     *
+     * @param issueId issue ID
+     * @param reporterId signed-in student ID
+     * @return matching issue
+     * @throws ValidationException when ownership or status blocks the action
+     * @throws NotFoundException when the issue is missing
+     */
+    private CampusIssue requireOwnSubmittedIssue(String issueId, String reporterId)
+            throws ValidationException, NotFoundException {
+        CampusIssue issue = requireIssue(issueId);
+        if (!issue.getReporterId().equals(reporterId)) {
+            throw new ValidationException("This report belongs to another student.", "issueId");
+        }
+        if (!"SUBMITTED".equals(issue.getStatus())) {
+            throw new ValidationException(
+                    "Only a report that is still SUBMITTED can be changed.", "status");
+        }
+        return issue;
+    }
+
+    /**
      * Loads issues whose reporter exists.
      *
      * @throws StorageException when reading fails
@@ -689,6 +773,83 @@ public class IssueManager {
         }
         analyses[analysisCount] = analysis;
         analysisCount++;
+    }
+
+    /**
+     * Removes one issue with a plain shift-left loop.
+     *
+     * @param issueId issue ID to remove
+     */
+    private void removeIssueById(String issueId) {
+        for (int i = 0; i < issueCount; i++) {
+            if (issues[i].getIssueId().equals(issueId)) {
+                shiftLeft(issues, i, issueCount);
+                issueCount--;
+                issues[issueCount] = null;
+                return;
+            }
+        }
+    }
+
+    /**
+     * Removes every history entry for one issue with a plain shift-left loop.
+     *
+     * @param issueId issue ID whose history is removed
+     */
+    private void removeHistoriesByIssue(String issueId) {
+        for (int i = 0; i < historyCount; i++) {
+            if (histories[i].getIssueId().equals(issueId)) {
+                shiftLeft(histories, i, historyCount);
+                historyCount--;
+                histories[historyCount] = null;
+                i--;
+            }
+        }
+    }
+
+    /**
+     * Removes the feedback record for one issue with a plain shift-left loop.
+     *
+     * @param issueId issue ID whose feedback is removed
+     */
+    private void removeFeedbackByIssue(String issueId) {
+        for (int i = 0; i < feedbackCount; i++) {
+            if (feedbacks[i].getIssueId().equals(issueId)) {
+                shiftLeft(feedbacks, i, feedbackCount);
+                feedbackCount--;
+                feedbacks[feedbackCount] = null;
+                i--;
+            }
+        }
+    }
+
+    /**
+     * Removes every AI analysis for one issue with a plain shift-left loop.
+     *
+     * @param issueId issue ID whose analyses are removed
+     */
+    private void removeAnalysesByIssue(String issueId) {
+        for (int i = 0; i < analysisCount; i++) {
+            if (analyses[i].getIssueId().equals(issueId)) {
+                shiftLeft(analyses, i, analysisCount);
+                analysisCount--;
+                analyses[analysisCount] = null;
+                i--;
+            }
+        }
+    }
+
+    /**
+     * Shifts one object array left from the removed index to the last valid slot.
+     *
+     * @param array object array owned by this manager
+     * @param from index that was removed
+     * @param count count before removal
+     */
+    private static void shiftLeft(Object[] array, int from, int count) {
+        for (int i = from; i < count - 1; i++) {
+            array[i] = array[i + 1];
+        }
     }
 
     /**

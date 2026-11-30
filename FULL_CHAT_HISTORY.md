@@ -167,3 +167,52 @@ and there is no problem actually". The assistant recorded this as a scoped, user
 local acceptance confirmation in `TEST_REPORT.md` §5.2 and kept the scripted evidence,
 documented limitations and local-only decision unchanged. The assistant committed this
 documentation update. No cloud resource, public URL or deployment was used.
+
+## 10. Message — User: complete testing, then remove cancelled deployment from the plan
+
+The user requested a full test against the planned test cases, blueprint and core criteria.
+The assistant ran a clean Java 17 compile, all seven `node --check` gates, a 71/71 isolated
+API/state harness, the Scanner console and full browser journeys for all three roles. Fresh
+evidence was saved under `docs/evidence/2026-11-30_*.txt`. The assistant fixed a landing-page
+null crash, added the student profile GUI, hardened malformed query handling, fixed a
+cross-role navigation leak and reconciled the affected documentation.
+
+The user then said: "public deployment is cancelled so take that off completely from the
+plan". The assistant removed deployment phases, tasks and public test cases from
+`PROJECT_MASTERPLAN.md`, `DEVELOPMENT_ROADMAP.md`, `docs/TEST_PLAN.md`, `README.md`,
+`docs/README.md`, `AGENTS.md`, `DECISIONS_AND_CONSTRAINTS.md`, `TEST_REPORT.md`,
+`PROJECT_AUDIT_REPORT.md`, `docs/SECURITY_CHECKLIST.md`,
+`docs/DEPLOYMENT_ARCHITECTURE.md` and `docs/DEPLOYMENT_GUIDE.md`. D-22 is now CANCELLED /
+NOT IN PLAN; retired deployment files are historical only and must not be executed. No
+hosting account, DNS record, billing instrument, VM, certificate or public URL was created.
+
+## 11. Message — User: close the remaining gaps and retest before committing
+
+The user asked the assistant to complete the previously deferred gaps and fully retest the
+project before committing. The assistant implemented and tested the work in the current
+working tree: student edit/withdraw of own `SUBMITTED` reports through
+`PUT`/`DELETE /api/issues/{id}` with Java ownership and status guards (withdrawal deletes the
+issue and its history, feedback, AI analyses and assignment records using plain-array
+shift-left loops, with no `WITHDRAWN` status); administrator account creation through admin-only
+`POST /api/admin/administrators` with forced `ADMINISTRATOR` role, password confirmation, duplicate
+email and clearance 1–5 validation and an admin-staff.html form; authenticated report download
+through `GET /api/admin/reports/{fileName}` with a `File.list()` whitelist, UTF-8
+`text/plain` attachment, `nosniff`/`no-store`, traversal/missing/wrong-method rejection and an
+admin-reports.html Download button; and `IssueManager`/`AssignmentManager` delete/shift-left
+loops (no user-delete loop was added). The frontend gained student detail edit/withdraw
+controls, a "Report withdrawn." banner on My issues, and `api.js` `deleteJson`/`getText`
+helpers. These gap choices were implementation-derived and tested, not a new user approval.
+
+The assistant ran a fresh isolated API/state harness with **78 PASS / 0 FAIL**
+(`docs/evidence/2026-11-30_full_api_output.txt`, superseding the earlier 71/71 run), fresh
+browser GUI journeys (`docs/evidence/2026-11-30_gap_gui_output.txt`), a static-gate run
+(`javac --release 17 -Xlint:all` exit 0, 28 sources, 29 classes, seven clean `node --check`
+runs, no forbidden collection declarations/imports; `docs/evidence/2026-11-30_static_gaps_output.txt`),
+a Scanner console run (`docs/evidence/2026-11-30_console_output.txt`) and a downloaded report
+copy (`docs/evidence/2026-11-30_downloaded_report.txt`). No uncaught JavaScript errors were
+observed in the GUI runs; expected 404s occurred only for withdrawn or missing IDs. The
+assistant fixed the withdrawal success banner during this pass and reconciled the affected
+documentation. The project remains local-only with D-22 CANCELLED / NOT IN PLAN; fresh real
+Gemini success is not claimed (the redacted 21/21 evidence remains historical), and Q7, Q8
+and Q9 remain deferred. The commit is pending only until the final gates and diff review; no
+commit was made in this step.

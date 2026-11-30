@@ -136,11 +136,46 @@
     return requestJson(path, settings);
   }
 
+  function deleteJson(path, options) {
+    var settings = options || {};
+    settings.method = "DELETE";
+    return requestJson(path, settings);
+  }
+
+  /**
+   * Gets a UTF-8 text response such as a saved report download.
+   * Errors use the same safe ApiError shape as JSON calls.
+   */
+  function getText(path, options) {
+    var settings = options || {};
+    var headers = { Accept: "text/plain, application/json" };
+    var token = getToken();
+    if (token) {
+      headers.Authorization = "Bearer " + token;
+    }
+    return window.fetch(path, {
+      method: "GET",
+      headers: headers
+    }).then(function (response) {
+      if (!response.ok) {
+        return readError(response).then(function (error) {
+          if (error.status === 401 && !settings.skipAuthRedirect) {
+            redirectToLogin();
+          }
+          throw error;
+        });
+      }
+      return response.text();
+    });
+  }
+
   window.CampusCareApi = Object.freeze({
     ApiError: ApiError,
     getJson: getJson,
     postJson: postJson,
     putJson: putJson,
+    deleteJson: deleteJson,
+    getText: getText,
     requestJson: requestJson,
     getToken: getToken,
     setToken: setToken,

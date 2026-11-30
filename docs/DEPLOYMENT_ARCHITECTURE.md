@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-28  
 **Phase:** 7 (host research) and 8 (architecture proposal)  
-**Status:** RESEARCH ONLY — D-22 was approved then WITHDRAWN by the user on 2026-11-28 because card/identity verification was unacceptable. The project is local-only by explicit choice. No hosting account, billing instrument, VM, volume, DNS record, certificate, repository connection or public URL has been created. The artifacts below were prepared but are unused.
+**Status:** RETIRED / HISTORICAL ONLY — public deployment was cancelled and removed from the plan on 2026-11-30. This document is not part of the active plan and must not be executed. The project is local-only; no hosting account, billing instrument, VM, volume, DNS record, certificate, repository connection or public URL exists.
 
 ---
 

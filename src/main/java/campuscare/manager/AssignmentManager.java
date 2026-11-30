@@ -374,6 +374,35 @@ public class AssignmentManager {
         }
     }
 
+    /**
+     * Removes every assignment record for a withdrawn issue.
+     *
+     * <p>Normal withdrawal is allowed only while an issue is SUBMITTED, so this
+     * method is normally a no-op; it keeps orphaned records out of staff queues
+     * if stale data is ever present. The deletion uses the documented shift-left
+     * loop and clears the vacated tail slot.</p>
+     *
+     * @param issueId issue ID whose assignment records are removed
+     * @throws StorageException when the changed store cannot be saved
+     */
+    public void removeByIssue(String issueId) throws StorageException {
+        boolean changed = false;
+        for (int i = 0; i < recordCount; i++) {
+            if (records[i].getIssueId().equals(issueId)) {
+                for (int j = i; j < recordCount - 1; j++) {
+                    records[j] = records[j + 1];
+                }
+                recordCount--;
+                records[recordCount] = null;
+                changed = true;
+                i--;
+            }
+        }
+        if (changed) {
+            saveAll();
+        }
+    }
+
     /** @return current record count */
     public int getRecordCount() {
         return recordCount;

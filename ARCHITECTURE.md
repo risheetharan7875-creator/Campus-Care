@@ -49,6 +49,7 @@ CampusCare/
 │   ├── AppConfig.java
 │   ├── ApiRouter.java
 │   ├── JsonUtil.java
+│   ├── AIHelper.java
 │   ├── model/
 │   │   ├── User.java (abstract)
 │   │   ├── Student.java
@@ -67,7 +68,6 @@ CampusCare/
 │   │   ├── SessionManager.java
 │   │   └── FileManager.java
 │   ├── service/
-│   │   ├── AIHelper.java
 │   │   ├── ReportGenerator.java
 │   │   └── InputValidator.java
 │   └── exception/
@@ -77,14 +77,16 @@ CampusCare/
 │       ├── NotFoundException.java
 │       └── StorageException.java
 ├── frontend/
-│   ├── index.html, login.html, register.html, student-dashboard.html,
-│   │   student-issues.html, submit-issue.html, issue-detail.html,
-│   │   feedback.html, staff-dashboard.html, staff-issues.html,
-│   │   staff-issue-detail.html, admin-dashboard.html, admin-issues.html,
-│   │   admin-users.html, admin-feedback.html, admin-reports.html,
-│   │   admin-ai.html
+│   ├── index.html, login.html, register.html, profile.html,
+│   │   student-dashboard.html, student-issues.html, student-issue-detail.html,
+│   │   submit-issue.html, feedback.html, staff-dashboard.html,
+│   │   staff-issues.html, staff-task.html, staff-history.html,
+│   │   admin-dashboard.html, admin-issues.html, admin-users.html,
+│   │   admin-staff.html, admin-feedback.html, admin-reports.html,
+│   │   admin-ai.html, ai-results.html
 │   ├── css/styles.css
-│   └── js/api.js, js/app.js, js/pages/*.js
+│   └── js/api.js, js/app.js, js/auth.js, js/ai.js, js/student.js,
+│       js/staff.js, js/admin.js
 ├── data/                     # created at first run
 └── reports/                  # created at first run
 ```
@@ -105,19 +107,19 @@ The user proposed 18 classes. All are retained. Ten additional classes are recom
 | 8 | `Feedback` | Model | Rating and comment after resolution | Yes |
 | 9 | `IssueHistory` | Model | Audit trail of status/action changes | Yes |
 | 10 | `AIAnalysis` | Model | AI feature, prompt, reply, availability flag | Yes |
-| 11 | `UserManager` | Manager | `User[]`/`userCount`; register, search, update, create staff, activate | Yes |
-| 12 | `IssueManager` | Manager | `CampusIssue[]`, history/feedback/analysis arrays + counters; CRUD, search, transitions | Yes |
-| 13 | `AssignmentManager` | Manager | `MaintenanceRecord[]`/`recordCount`; assign, accept, decline, `updateProgress`, actions, resolve, `findCompletedByStaff` | Yes |
+| 11 | `UserManager` | Manager | `User[]`/`userCount`; register, search, update, create staff, create administrators via `addAdministrator`, activate | Yes |
+| 12 | `IssueManager` | Manager | `CampusIssue[]`, history/feedback/analysis arrays + counters; CRUD, search, transitions, owned edit with `EDIT` history, withdrawal with shift-left removal of issue and child rows | Yes |
+| 13 | `AssignmentManager` | Manager | `MaintenanceRecord[]`/`recordCount`; assign, accept, decline, `updateProgress`, actions, resolve, `findCompletedByStaff`, `removeByIssue` | Yes |
 | 14 | `FileManager` | Infrastructure | Read/write/append/backup UTF-8 text files with escaping | Yes |
 | 15 | `AIHelper` | Service | Single AI gateway: `String ask(String prompt)` via `HttpURLConnection`; manual JSON build/extract; key via `AppConfig`; `AIServiceException` fallback | Yes |
-| 16 | `ReportGenerator` | Service | Loop-based analytics by status/category/priority; `issues`, `analytics` and `ai-summary` reports; unique D-14 names; `File.list()` report listing; advisory summary via existing `CAMPUS_SUMMARY` feature | Yes |
+| 16 | `ReportGenerator` | Service | Loop-based analytics by status/category/priority; `issues`, `analytics` and `ai-summary` reports; unique D-14 names; `File.list()` report listing and whitelisted `readReport` for authenticated download; advisory summary via existing `CAMPUS_SUMMARY` feature | Yes |
 | 17 | `InputValidator` | Service | Length, whitelist, email, priority, transition validation | Yes |
 | 18 | `AIServiceException` | Exception | AI key/network/service/extraction failure | Yes |
 | 19 | `Session` | Model | Token, userId, role, timestamps, per-window AI request count | No — D-15 |
 | 20 | `SessionManager` | Manager | `Session[]`/`sessionCount`; issue, resolve, expire, count AI calls | No — D-15 |
 | 21 | `AppConfig` | Infrastructure | Parse `config.txt`; expose port, dataDir, AI endpoint/model/key | No — D-15 |
 | 22 | `JsonUtil` | Utility | Escape and build/parse flat JSON for the HTTP API | No — D-15 |
-| 23 | `ApiRouter` | Controller | Route requests, authenticate, authorize, dispatch, format responses/errors | No — D-15 |
+| 23 | `ApiRouter` | Controller | Route requests, authenticate, authorize, dispatch, format responses/errors; owned issue edit/withdraw, administrator creation, authenticated report download and assignment-row cleanup | No — D-15 |
 | 24 | `ValidationException` | Exception | Invalid user input or business rule | No — D-15 |
 | 25 | `AuthorizationException` | Exception | Wrong role or wrong object owner | No — D-15 |
 | 26 | `NotFoundException` | Exception | Missing entity by ID | No — D-15 |
@@ -140,7 +142,15 @@ The user proposed 18 classes. All are retained. Ten additional classes are recom
 
 - Parses method, path, query string, headers and body.
 - Resolves bearer token via `SessionManager`; attaches current `User` (polymorphic reference).
-- Enforces role and ownership before calling any manager.
+- Enforces role and ownership before calling any manager, including student-only
+  edit/withdraw and admin-only administrator creation and report download.
+- `PUT /api/issues/{id}` and `DELETE /api/issues/{id}` require the reporter's own
+  issue in `SUBMITTED`; withdrawal calls `AssignmentManager.removeByIssue` after
+  `IssueManager.withdrawOwnIssue` removes the issue and its child rows.
+- `POST /api/admin/administrators` forces the `ADMINISTRATOR` role and validates
+  confirmation, department and clearance before `UserManager.addAdministrator`.
+- `GET /api/admin/reports/{fileName}` returns UTF-8 `text/plain` with an
+  attachment header; JSON remains the response type for every other endpoint.
 - Catches all custom exceptions and writes documented HTTP status/JSON error.
 - Calls `AIHelper` only in AI handlers and converts `AIServiceException` into a 200 response with `aiAvailable:false` plus a safe fallback message (so the rest of the UI keeps working).
 
@@ -150,6 +160,10 @@ The user proposed 18 classes. All are retained. Ten additional classes are recom
 - Never speak HTTP; they accept plain parameters and throw custom exceptions.
 - Call `FileManager.save*` after successful mutation.
 - Use `for` loops for every search and for duplicate checks inside add methods; shift-left for delete; check capacity before insert.
+- Issue withdrawal uses `IssueManager.removeIssueById`, `removeHistoriesByIssue`,
+  `removeFeedbackByIssue`, `removeAnalysesByIssue` and `shiftLeft` to remove the
+  issue and child rows without gaps; `AssignmentManager.removeByIssue` does the
+  same for assignment rows and nulls the vacated tail. No user-delete loop exists.
 
 ### 5.4 `FileManager`
 
@@ -162,8 +176,21 @@ The user proposed 18 classes. All are retained. Ten additional classes are recom
 ### 5.5 `AIHelper`, `ReportGenerator`, `InputValidator`
 
 - `AIHelper`: sole HTTP connection to AI provider; manual JSON; throws `AIServiceException`.
-- `ReportGenerator`: loops arrays to compute counts, formats fixed-width text and writes report files through a temporary file. It supports `issues`, `analytics` and `ai-summary` reports, finds a free D-14 timestamp so rapid repeats do not overwrite, lists reports with `File.list()`/`String[]`, and reuses the existing `CAMPUS_SUMMARY` feature through `AIHelper` for the advisory narrative. It returns a safe fallback narrative when the AI service is unavailable and logs the reply or fallback once.
+- `ReportGenerator`: loops arrays to compute counts, formats fixed-width text and writes report files through a temporary file. It supports `issues`, `analytics` and `ai-summary` reports, finds a free D-14 timestamp so rapid repeats do not overwrite, lists reports with `File.list()`/`String[]`, and reuses the existing `CAMPUS_SUMMARY` feature through `AIHelper` for the advisory narrative. `readReport(String)` rejects blank, traversal (`..`, `/`, `\`) and unlisted names by checking `listReports()` first. It returns a safe fallback narrative when the AI service is unavailable and logs the reply or fallback once.
 - `InputValidator`: pure functions; throws `ValidationException`; knows category/status/priority whitelists.
+
+### 5.6 Frontend presentation layer
+
+- `frontend/js/api.js` supplies the shared `fetch` wrapper, including `deleteJson`
+  for withdrawal and `getText` for the report attachment.
+- `frontend/js/student.js` with `student-issue-detail.html` renders Edit report
+  and Withdraw report controls only while the issue is `SUBMITTED`; withdrawal
+  requires confirmation and `student-issues.html` shows “Report withdrawn.”
+  after `?withdrawn=1`.
+- `frontend/js/admin.js` with `admin-staff.html` renders the Create administrator
+  form, and with `admin-reports.html` renders the Download button.
+- The frontend never decides authorization; every new control calls a guarded
+  Java endpoint and renders its response or error.
 
 ## 6. Class relationships
 
@@ -245,6 +272,13 @@ String permissions = current.getPermissions();
 - Requests: JSON body, `Content-Type: application/json; charset=utf-8`.
 - Responses: same content type; success `200`/`201`; errors `400/401/403/404/409/413/500`.
 - Auth header: `Authorization: Bearer <token>`; token from `POST /api/auth/login`.
+- Added guarded endpoints: `PUT`/`DELETE /api/issues/{id}`,
+  `POST /api/admin/administrators` and `GET /api/admin/reports/{fileName}`.
+  The first two are student-owned and only valid while status is `SUBMITTED`;
+  the last two are admin-only.
+- Download responses are UTF-8 `text/plain` with `Content-Disposition: attachment`,
+  `X-Content-Type-Options: nosniff` and `Cache-Control: no-store`; all other API
+  responses use the JSON envelope.
 - Full endpoint contract: `docs/API_SPEC.md`.
 
 ## 10. File persistence
@@ -259,7 +293,7 @@ String permissions = current.getPermissions();
 | Assignments | `AssignmentManager` | `data/assignments.txt` | `recordCount` |
 | Sessions | `SessionManager` | not persisted (D-13) | `sessionCount` |
 
-Load order at startup: users → issues → assignments → history → feedback → AI analyses. Referential checks skip orphaned records and log warnings. Save order after mutation mirrors load order for the affected store. Formats and escaping: `docs/DATA_SCHEMA.md`.
+Load order at startup: users → issues → assignments → history → feedback → AI analyses. Referential checks skip orphaned records and log warnings. Save order after mutation mirrors load order for the affected store. Withdrawal is a cascade deletion across issue, history, feedback, AI analysis and assignment stores using shift-left loops followed by saves for the affected files; it creates no new status and no new store. Report download reads an existing `reports/*.txt` file only and makes no persistence change. Formats and escaping: `docs/DATA_SCHEMA.md`.
 
 ## 11. Runtime environments
 
@@ -281,6 +315,26 @@ Both Windows and macOS/Linux paths use `Paths.get(dataDir, fileName)`, not hardc
 - **Arrays with counters** are non-negotiable and are documented in `AGENTS.md` §7.
 - **No caching layer**: state lives in arrays and is flushed to text files after each mutation.
 
+### 12.1 Implementation-derived architecture notes (2026-11-30)
+
+These notes record behavior implemented and tested during gap closure. They are
+not new decisions and do not change D-01–D-22.
+
+- **No `WITHDRAWN` status**: withdrawal is deletion of the whole issue; the seven
+  statuses in `docs/DATA_SCHEMA.md` remain unchanged. Edit/withdraw are limited
+  to the reporter while the issue is `SUBMITTED`.
+- **Cascade deletion stays array-based**: issue, history, feedback and analysis
+  rows shift left inside their arrays; `AssignmentManager.removeByIssue` shifts
+  assignment rows left and nulls the vacated tail.
+- **Authenticated whitelist download**: `GET /api/admin/reports/{fileName}`
+  requires an admin bearer session and accepts only names already returned by
+  `listReports()`; traversal and unlisted names are rejected before any read.
+- **Verification**: 78 PASS / 0 FAIL in
+  `docs/evidence/2026-11-30_full_api_output.txt`; clean Java 17 compile, seven
+  `node --check` passes and zero forbidden collections in
+  `docs/evidence/2026-11-30_static_gaps_output.txt`. No public deployment exists
+  (D-22 remains cancelled).
+
 ## 13. Traceability to FOP report
 
 | FOP Part B section | Architecture input |
@@ -288,7 +342,7 @@ Both Windows and macOS/Linux paths use `Paths.get(dataDir, fileName)`, not hardc
 | §2.1 Class diagram | Section 4 and 6 of this document |
 | §2.2 Class descriptions | Section 4 table |
 | §2.3 Inheritance/polymorphism | Section 7 |
-| §2.4 Data files | Section 10 + `docs/DATA_SCHEMA.md` |
+| §2.4 Data files | Section 10 + `docs/DATA_SCHEMA.md` (including cascade deletion) |
 | §3.1 Arrays | Section 10 + `AGENTS.md` §7 |
-| §3.5 Frontend/backend connection | Sections 2 and 9 |
+| §3.5 Frontend/backend connection | Sections 2, 5.6 and 9 |
 | §3.6 AI feature | Section 8 |

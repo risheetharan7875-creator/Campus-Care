@@ -54,7 +54,7 @@ Fictional issue: `ISS0001` — “Lamp out in Block A corridor”, Electrical, B
 | TC-ARR-01 | Arrays | All seven stores use plain arrays + counters | Inspect source and run harness add/search/delete | Zero forbidden collection types; add loops for duplicate check then `count` increases by 1; search/delete use `for` loops |
 | TC-ARR-02 | Arrays | Capacity full | Fill `issues` to 500, submit 501st | `StorageException`; `issueCount` stays 500; no overwrite |
 | TC-ARR-03 | Java Fundamentals | ID generation with counters | Register 3 students | IDs `STU0001`, `STU0002`, `STU0003`; arithmetic expression correct |
-| TC-ARR-04 | Arrays | Delete shift-left | Delete `STU0002` from 3 users | `userCount=2`; indices 0..1 contain `STU0001`,`STU0003`; old slot null |
+| TC-ARR-04 | Arrays | Application delete shift-left | Withdraw a `SUBMITTED` issue, check its child rows, then revoke a middle session | Issue/history/feedback/analysis/assignment counters decrement with no gaps and tail slots null; remaining sessions keep order after shift-left |
 | TC-OOP-01 | Class | Model constructors/getters | Instantiate all 10 models | Fields accessible; no null required fields |
 | TC-OOP-02 | Inheritance/polymorphism | Upcast each subclass to `User`, call overrides | `User u = new Student(...); u.getDashboardRoute()` | Correct route/permissions/description per runtime type |
 | TC-OOP-03 | Exceptions | Throw/catch each custom exception | Harness calls invalid ops inside try/catch | Each exception caught, message clear, no crash |
@@ -69,6 +69,7 @@ Fictional issue: `ISS0001` — “Lamp out in Block A corridor”, Electrical, B
 | TC-API-02 | `/api/issues` | Invalid JSON field | title = `""` | 400 `VALIDATION_ERROR`, `field:"title"` |
 | TC-API-03 | `/api/issues/{id}` | Unknown ID | `ISS9999` | 404 `NOT_FOUND` |
 | TC-API-04 | `/api/admin/issues` | Wrong method | GET to assign endpoint | 405 `METHOD_NOT_ALLOWED` |
+| TC-API-05 | `/api/issues/mine` | Malformed percent escape | Raw `?keyword=%ZZ` | HTTP 400 with no stack trace or provider detail |
 | TC-AUTH-01 | `/api/auth/register` | Valid student | §6.1 of API_SPEC | 201 with `STU0003`; password hashed in file |
 | TC-AUTH-01b | `/api/auth/register` | Duplicate email | Same email twice | 409 `CONFLICT` |
 | TC-AUTH-02 | `/api/auth/login` | Valid | correct credentials | 200 token/role/dashboardRoute |
@@ -87,6 +88,9 @@ Fictional issue: `ISS0001` — “Lamp out in Block A corridor”, Electrical, B
 | TC-STU-04 | Search/filter | keyword `lamp`, category `Electrical`, status `SUBMITTED` | Matching own issues only; no match → `[]` 200 |
 | TC-STU-05 | Track status/history | Submit then admin transitions | History shows SUBMIT → UNDER_REVIEW etc. |
 | TC-STU-06 | Feedback | Before resolution and after CLOSED | Before: 400; after: 201 rating 1–5; second attempt 409 |
+| TC-STU-07a | Edit own report | PUT valid fields while status is `SUBMITTED` | 200; title/description/category/location and `updatedAt` saved; `EDIT` history row; invalid category 400 |
+| TC-STU-07b | Protected edit/withdraw | Non-owner, wrong role and any status other than `SUBMITTED` | 403 for non-owner/wrong role; 400 after review status change; no mutation |
+| TC-STU-07c | Withdraw own report | DELETE an owner's `SUBMITTED` issue | 200; issue and child rows removed; other student denied; later GET 404; no `WITHDRAWN` status |
 
 ## 7. Staff role tests
 
@@ -107,6 +111,7 @@ Fictional issue: `ISS0001` — “Lamp out in Block A corridor”, Electrical, B
 |---|---|---|---|
 | TC-ADM-01 | User list/status | GET users; deactivate STF0001; deactivate self; deactivate last admin | No hashes returned; staff deactivated; self/last-admin → 400 |
 | TC-ADM-02 | Create staff | Valid payload; duplicate email; role spoof `ADMINISTRATOR` in body | 201 STF0002; 409; role forced to MAINTENANCE_STAFF |
+| TC-ADM-02c | Create administrator | POST valid body; role spoof; mismatch; duplicate; student caller | 201 forced `ADMINISTRATOR`; 400/409 as applicable; student 403; no escalation |
 | TC-ADM-03 | Review all issues | GET `/api/admin/issues` | All issues across students |
 | TC-ADM-04 | Search/filter | Combine category + status + priority | Correct subset; invalid filter value → 400 |
 | TC-ADM-05 | Priority | Set CRITICAL; set `URGENT` | 200; 400 |
@@ -114,6 +119,7 @@ Fictional issue: `ISS0001` — “Lamp out in Block A corridor”, Electrical, B
 | TC-ADM-07 | Status transitions | Legal path and illegal `SUBMITTED → CLOSED` | Legal 200; illegal 400 with transition message |
 | TC-ADM-08 | Analytics | Seed 12 issues | Counts match arrays; tabular format |
 | TC-ADM-09 | Reports | Generate and list | `.txt` in `reports/`; list shows filename; restart retains it |
+| TC-ADM-09b | Authenticated report download | GET listed filename with admin bearer token | 200 UTF-8 `text/plain` attachment with `nosniff`/`no-store`; body matches saved report |
 | TC-ADM-10 | Feedback review | GET feedback after TC-STU-06 | Feedback visible with rating/comment |
 
 ## 9. AI tests
@@ -149,7 +155,8 @@ Fictional issue: `ISS0001` — “Lamp out in Block A corridor”, Electrical, B
 | TC-SEC-01 | No token | Call `/api/auth/me` without header | 401 `AUTH_REQUIRED` |
 | TC-SEC-02 | Ownership | STU0002 GET `ISS0001` (owned by STU0001) | 403 `FORBIDDEN` |
 | TC-SEC-03 | Role | Student GET `/api/admin/users` | 403 |
-| TC-SEC-04 | Secret hygiene | `git grep` for key; inspect config/logs/responses | No real key; only `config.example.txt` tracked |
+| TC-SEC-04 | Authenticated report access | Download with admin token, no token, wrong role, traversal, missing name and wrong method | 200 text attachment; 401/403/400/404/405 respectively; no path escape |
+| TC-SEC-04a | Secret hygiene | Inspect config, logs, API responses and source for key material | No real key; only `config.example.txt` tracked |
 | TC-SEC-05 | Password storage | Inspect `users.txt`, login with wrong password | No plaintext; constant-time compare; 401 |
 | TC-SEC-06 | Path traversal | Static `/../config.txt`, report name `../../x` | 404/400; no file outside allowed dirs |
 
@@ -166,7 +173,11 @@ Fictional issue: `ISS0001` — “Lamp out in Block A corridor”, Electrical, B
 | TC-UI-06 | P7 admin triage GUI | Issue review applies `UNDER_REVIEW`, final `HIGH` priority and assignment to an active staff member; history records each action and AI advisory buttons show the fallback without changing priority |
 | TC-UI-07 | P7 staff task GUI | Accepted assignment shows progress/action notes immediately; resolve sets `RESOLVED`; Completed filter shows only completed rows and backend still blocks non-owners |
 | TC-UI-08 | P7 admin management GUI | User list, staff create with validation, report generation/list, AI insights fallback and feedback review all render from backend data |
-| TC-UI-09 | P7 layout and states | 17 screens and shared shell/AI page load over HTTP; responsive CSS, labels, loading/empty/error/fallback states and client-side validation mirror are present; no JS business rules |
+| TC-UI-09 | P7 layout and states | 17 role screens plus landing/sign-in/register and the shared AI page load over HTTP; responsive CSS, labels, loading/empty/error/fallback states and client-side validation mirror are present; no JS business rules |
+| TC-UI-10 | Student profile GUI | `/profile.html` loads from the student nav; GET shows name, college, email and matric; PUT saves name/college through `/api/profile` |
+| TC-UI-11 | Student edit/withdraw GUI | Submit a report, edit title/description/category/location on the detail page, see the `EDIT` row, then withdraw through confirmation and see the success banner and empty list |
+| TC-UI-12 | Administrator creation GUI | On `/admin-staff.html`, create an administrator with matching passwords; see the success alert and the new active `ADMINISTRATOR` row in `/admin-users.html` |
+| TC-UI-13 | Report download GUI | Generate a report on `/admin-reports.html`, click Download, and receive a UTF-8 `.txt` attachment through the authenticated endpoint |
 | TC-CON-00 | P1 Scanner diagnostic menu | `java ... Main --console` reads a choice with `Scanner`; configuration and launch-information options print safely; exit works; GUI remains default |
 | TC-CON-01 | Scanner console | `java ... Main --console` shows text menu; login/list/generate report work after P3; GUI still default |
 
@@ -185,7 +196,7 @@ Fictional issue: `ISS0001` — “Lamp out in Block A corridor”, Electrical, B
 
 ## 14. Regression and UAT
 
-- Run TC-API-01, TC-STU-02, TC-ADM-06, TC-AI-08, TC-FIO-02 after every phase merge (TC-REG-01/02).
+- Run TC-API-01, TC-STU-02, TC-STU-07a/07b/07c, TC-ADM-02c, TC-ADM-06, TC-ADM-09b, TC-SEC-04, TC-AI-08 and TC-FIO-02 after each later merge (TC-REG-01/02).
 - UAT: each of four members walks one role journey and signs a result table.
 - Compile gate: `javac --release 17 -Xlint:all` with no correctness warnings (TC-REG-02).
 
@@ -202,7 +213,7 @@ Fictional issue: `ISS0001` — “Lamp out in Block A corridor”, Electrical, B
 | TC-ARR-01 | 2026-11-27 | OpenCode agent | Pass | `docs/evidence/P2_harness_output.txt` + source grep | All stores use plain arrays/counters; no forbidden collection found. |
 | TC-ARR-02 | 2026-11-27 | OpenCode agent | Pass | `docs/evidence/P2_harness_output.txt` | 500 issues loaded; 501st submit threw `StorageException`, count stayed 500. |
 | TC-ARR-03 | 2026-11-27 | OpenCode agent | Pass | `docs/evidence/P2_harness_output.txt` | `STU0001`, `STU0002`, `STF0001`, `STF0002`, `ADM0001` generated. |
-| TC-ARR-04 | 2026-11-27 | OpenCode agent | Pass | `docs/evidence/P2_harness_output.txt` | Middle session revoked; remaining sessions kept order after shift-left. |
+| TC-ARR-04 | 2026-11-27 | OpenCode agent | Pass | `docs/evidence/P2_harness_output.txt` | Middle session revoked; remaining sessions kept order after shift-left. Application-record loops were added and re-tested on 2026-11-30 in the gap-closure rows below. |
 | TC-OOP-01 | 2026-11-27 | OpenCode agent | Pass | `docs/evidence/P2_harness_output.txt` | Reload rebuilt `Student`, `MaintenanceStaff` and `Administrator` from file. |
 | TC-OOP-02 | 2026-11-27 | OpenCode agent | Pass | `docs/evidence/P2_harness_output.txt` | Three `User` overrides returned correct dashboard routes. |
 | TC-OOP-03 | 2026-11-27 | OpenCode agent | Pass | `docs/evidence/P2_harness_output.txt` | `ValidationException` and `NotFoundException` caught without crash. |
@@ -299,6 +310,12 @@ Fictional issue: `ISS0001` — “Lamp out in Block A corridor”, Electrical, B
 | TC-UI-08 | 2026-11-28 | OpenCode agent | Pass | `docs/evidence/P7_admin_users.png`, `P7_admin_staff.png`, `P7_admin_reports.png`, `P7_admin_ai.png`, `P7_admin_feedback.png` | User/staff lists and staff create (including digit-in-name rejection) worked; analytics report saved to a unique D-14 file; AI fallback and both feedback rows visible. |
 | TC-UI-09 | 2026-11-28 | OpenCode agent | Pass | `docs/evidence/P7_http_output.txt`; `node --check` and source scans | 17 screens, shared shell and shared AI page served; responsive/error states and validation mirror verified; prohibited collections and JS business-rule scan clean. |
 | TC-AI-01..07, TC-AI-09 | 2026-11-28 | OpenCode agent | Pass | `docs/evidence/P8_real_ai_output.txt` | Real-provider success with a local free-tier key: 21/21 checks, six `OK` log lines, six stored analyses, unchanged administrator `HIGH` priority, restart retention and no credential material in evidence. |
+| Build gate (latest) | 2026-11-30 | OpenCode agent | Pass | `docs/evidence/2026-11-30_static_gaps_output.txt` | `javac --release 17 -Xlint:all -encoding UTF-8` compiled all 28 sources with exit 0 and 29 classes; `node --check` clean for all seven frontend scripts; zero forbidden collection declarations/imports. |
+| TC-API-01..05, TC-AUTH-01..03, TC-STU-01..07c, TC-STF-01..08, TC-ADM-01..10 plus 02c/09b, TC-AI-05/07..10, TC-FIO-02/04/05/06, TC-SEC-01..06/04a, TC-FIX-01..03, TC-ARR-04, TC-REG-01, BOUND-* | 2026-11-30 | OpenCode agent | Pass | `docs/evidence/2026-11-30_full_api_output.txt` | Latest isolated full run: **78/78 checks passed**, blank AI key, six-endpoint fallback matrix, 10-call quota 429, restart persistence, corrupt-line recovery and no credential leakage. Supersedes the earlier 71/71 total. |
+| TC-STU-07a/07b/07c, TC-ARR-04, TC-ADM-02c, TC-ADM-09b, TC-SEC-04/04a | 2026-11-30 | OpenCode agent | Pass | `docs/evidence/2026-11-30_full_api_output.txt` | Gap-closure API checks: owner edit with `EDIT` history, post-review mutation blocked, withdrawal and child-row shift-left, forced `ADMINISTRATOR` role, authenticated UTF-8 report download, and rejection of unauthorised/unsafe access. |
+| TC-UI-00/01/02/04/05/06/07/08/09/10 | 2026-11-30 | OpenCode agent | Pass | `docs/evidence/2026-11-30_browser_gui_output.txt` | Landing health OK; student/staff/admin login and role-guard journeys; student submit with validation, history, feedback and AI fallback; admin triage/assignment/reports/AI insights/feedback review; staff accept/progress/action/resolve and Completed filter; profile GUI read/update persisted; 390 px iframe had no horizontal overflow; zero browser console errors after fixes. |
+| TC-UI-11/12/13 | 2026-11-30 | OpenCode agent | Pass | `docs/evidence/2026-11-30_gap_gui_output.txt`, `docs/evidence/2026-11-30_downloaded_report.txt` | Fresh browser run: submitted, edited and withdrew a report with success banner; created an administrator and saw the new active row; generated and downloaded a 370-byte UTF-8 report; no uncaught JavaScript errors. |
+| TC-CON-00/01 | 2026-11-30 | OpenCode agent | Pass | `docs/evidence/2026-11-30_console_output.txt` | Scanner menu showed config, launch instructions, sign-in, current user, own issues, sign-out and clean exit; GUI remains the default mode. |
 
 ### 15.1 Conditional real-provider execution
 
@@ -353,43 +370,9 @@ Pre-fix reproductions remain as evidence of the original defects:
 `docs/evidence/PHASE4_bug_repro_output.txt` (AI ownership leak, password trim mismatch)
 and `docs/evidence/PHASE4_status_repro_output.txt` (status/assignment inconsistency).
 
-## 18. Deployment-preparation tests (2026-11-28)
+## 18. Retired deployment tests
 
-These cases verify only local, reversible artifacts. They are **not** public-deployment
-tests. Container execution, DNS, TLS certificates and public URLs are Phase 10 work and
-remain unexecuted: D-22 was withdrawn by the user, who chose local-only deployment.
-
-| ID | Scenario | Expected result | Recorded result | Evidence |
-|---|---|---|---|---|
-| TC-DEP-01 | Start with a config that has no `bindHost` key | Binds `127.0.0.1` and health returns 200; approved D-08 default preserved | Pass | `docs/evidence/PHASE9_deploy_prep_output.txt` |
-| TC-DEP-02 | Start with `bindHost=0.0.0.0` | Startup line reports the configured host; health returns 200 on loopback and on the host IPv4 address | Pass | `docs/evidence/PHASE9_deploy_prep_output.txt` |
-| TC-DEP-03 | Inspect `Dockerfile` | Java 17 build stage with `--release 17 -Xlint:all`; no embedded key | Pass | `docs/evidence/PHASE9_deploy_prep_output.txt` |
-| TC-DEP-04 | Inspect `deploy/entrypoint.sh` | Writes `config.txt` with `chmod 600` and formatted `%s` secret lines; runs `campuscare.Main` directly | Pass | `docs/evidence/PHASE9_deploy_prep_output.txt` |
-| TC-DEP-05 | Inspect `.dockerignore` | Excludes `config.txt`, `data/`, `reports/`, `build/` and evidence from the image | Pass | `docs/evidence/PHASE9_deploy_prep_output.txt` |
-| TC-DEP-06 | Inspect `deploy/docker-compose.yml` | Separate persistent volumes for `data/` and `reports/`; Java port 8080 not published publicly | Pass | `docs/evidence/PHASE9_deploy_prep_output.txt` |
-| TC-DEP-07 | Inspect `deploy/Caddyfile` | HTTPS edge with HSTS, nosniff and reverse proxy; Java stays private | Pass | `docs/evidence/PHASE9_deploy_prep_output.txt` |
-| TC-DEP-08 | Inspect `deploy/deploy.env.example` | Placeholders only; no real key or hostname in tracked files | Pass | `docs/evidence/PHASE9_deploy_prep_output.txt` |
-| TC-DEP-09 | Full API regression after the config change | API harness still 54 passed / 0 failed | Pass | `docs/evidence/PHASE4_api_output.txt` |
-| TC-DEP-10 | Build the container image and start the public stack | Not executed — Docker unavailable locally and public deployment withdrawn | **Not executed** | — |
-
-Recorded total for executed deployment-preparation checks: **14 passed / 0 failed** in
-`docs/evidence/PHASE9_deploy_prep_output.txt` (some IDs above cover multiple assertions).
-TC-DEP-10 is deliberately left unexecuted and must not be reported as passing.
-
-### 18.1 Phase 10 public test cases (defined, not executed)
-
-D-22 was withdrawn on 2026-11-28; the user chose local-only deployment. These cases are
-retained as a prepared runbook only and must not be reported as executed. If the user ever
-reopens the decision and a public hostname becomes live, `tools/verify-public.ps1` can
-execute them.
-
-| ID | Scenario | Expected result |
-|---|---|---|
-| TC-PUB-01 | `GET https://<host>/api/health` | 200 with `OK` |
-| TC-PUB-02 | Inspect response headers | HSTS, `nosniff`, Referrer-Policy present |
-| TC-PUB-03 | `GET /` over HTTPS | 200 HTML GUI |
-| TC-PUB-04 | Connect to `<host>:8080` | Connection refused/filtered; Java port private |
-| TC-PUB-05..09 | Register fictional student, login, submit issue, read own issues, request advisory AI | 201/200 sequence with no leaked key |
-| TC-PUB-10..13 | Optional admin status, priority and report checks with env-only credentials | 200/201 when credentials supplied |
-| TC-PUB-14 | Scan public responses for key patterns | No match |
-| TC-PUB-15 | Restart Java on the VM, log in again, re-read issue/report | Records survive; sessions expired as designed |
+Deployment-preparation and public URL test cases were removed from this plan on
+2026-11-30 because public deployment was cancelled. Historical artifact evidence remains in
+`docs/evidence/PHASE9_deploy_prep_output.txt` and is discussed in `TEST_REPORT.md` §5.1;
+it is not an active test target.

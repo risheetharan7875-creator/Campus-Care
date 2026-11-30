@@ -20,8 +20,9 @@ Use this checklist before every release and during code review. Every unchecked 
 - [ ] Salt and hash stored as hex in `data/users.txt`; plaintext password never stored.
 - [ ] Compare uses constant-time check (`MessageDigest.isEqual` on decoded bytes).
 - [ ] Password minimum 8 characters with at least one letter and one digit.
+- [ ] Administrator accounts created through `POST /api/admin/administrators` use the same PBKDF2 hash and per-user salt; `confirmPassword` must match.
 - [ ] No password appears in logs, API responses, error messages or AI prompts.
-- [ ] Test ID: TC-SEC-05.
+- [ ] Test IDs: TC-SEC-05, TC-ADM-02c.
 
 ## 3. Authorization
 
@@ -31,8 +32,13 @@ Use this checklist before every release and during code review. Every unchecked 
 - [ ] Staff can act only on assignments where `staffId == session.userId`.
 - [ ] Admin-only endpoints reject students/staff with `403`.
 - [ ] Admin cannot deactivate self or the last active administrator.
+- [ ] `PUT`/`DELETE /api/issues/{id}` require role `STUDENT`, `reporterId == session.userId` and status `SUBMITTED`.
+- [ ] Edit changes only title, description, category, location and `updatedAt`, and appends an `EDIT` history row.
+- [ ] Withdrawal deletes the issue and its history/feedback/AI/assignment rows; no `WITHDRAWN` status exists.
+- [ ] `POST /api/admin/administrators` is admin-only and forces role `ADMINISTRATOR` regardless of the request body.
+- [ ] `GET /api/admin/reports/{fileName}` requires a valid admin bearer token.
 - [ ] Hiding a button in HTML is never the only control.
-- [ ] Test IDs: TC-SEC-01, TC-SEC-02, TC-SEC-03, TC-ADM-01.
+- [ ] Test IDs: TC-SEC-01, TC-SEC-02, TC-SEC-03, TC-ADM-01, TC-STU-07a/b/c, TC-ADM-02c, TC-ADM-09b, TC-SEC-04.
 
 ## 4. Session handling
 
@@ -63,7 +69,9 @@ Use this checklist before every release and during code review. Every unchecked 
 - [ ] `git grep -i "api[_-]?key"` finds no real key in tracked source.
 - [ ] No credential appears in screenshots, report or video.
 - [ ] Evaluator instructions explain how to create `config.txt` locally.
-- [ ] Test ID: TC-SEC-04.
+- [ ] Test ID: TC-SEC-04a (credential hygiene). The 2026-11-30 harness split this from
+      report-download authorization (TC-SEC-04); older credential-hygiene evidence still uses
+      TC-SEC-04.
 
 ## 7. API key protection
 
@@ -72,7 +80,7 @@ Use this checklist before every release and during code review. Every unchecked 
 - [ ] API key sent only as HTTP header to the configured AI endpoint over HTTPS.
 - [ ] Key never written to `ai_log.txt`, `server.log`, API responses or GUI.
 - [ ] D-06 Gemini endpoint/model are configurable defaults; provider choice is not hardcoded in business logic.
-- [ ] Test IDs: TC-AI-08, TC-SEC-04.
+- [ ] Test IDs: TC-AI-08, TC-SEC-04a.
 
 ## 8. Input validation
 
@@ -84,18 +92,24 @@ Use this checklist before every release and during code review. Every unchecked 
 - [ ] Decline reason 10–500; progress/actions 10–1000; resolution remarks 10–2000.
 - [ ] Invalid input throws `ValidationException`, caught → 400 with field name.
 - [ ] Frontend checks duplicate backend checks but are not trusted.
-- [ ] Test IDs: TC-API-02, TC-STU-02, TC-STF-04, TC-ADM-07.
+- [ ] Own-issue edit revalidates title 5–120, description 10–2000, location 3–120 and the eight-category whitelist.
+- [ ] Administrator creation validates `confirmPassword`, unique email, `department` 2–100 and `clearanceLevel` 1–5, and ignores a client-supplied role.
+- [ ] Test IDs: TC-API-02, TC-STU-02, TC-STU-07a, TC-STF-04, TC-ADM-02c, TC-ADM-07.
 
 ## 9. File access protection
 
 - [ ] All file paths built from `dataDir` + fixed constants in `FileManager`.
 - [ ] User-supplied report filenames are rejected if they contain `..`, `/` or `\`.
+- [ ] `GET /api/admin/reports/{fileName}` accepts only names present in the `File.list()`-based
+      generated-report whitelist; empty, traversal and unlisted names are rejected.
 - [ ] Generated report names use server-side timestamp pattern (D-14).
 - [ ] Static file handler resolves paths inside `frontend/` only; no directory traversal.
 - [ ] Files written via `.tmp` then atomic move with `REPLACE_EXISTING`.
 - [ ] Backups kept under `data/backup/` and excluded from Git.
 - [ ] Missing/empty files load as empty stores; corrupt lines skipped and logged.
-- [ ] Test IDs: TC-FIO-03, TC-FIO-04, TC-SEC-06.
+- [ ] Download responses are UTF-8 `text/plain` attachments with `Content-Disposition`,
+      `X-Content-Type-Options: nosniff` and `Cache-Control: no-store`; wrong method → 405.
+- [ ] Test IDs: TC-FIO-03, TC-FIO-04, TC-SEC-06, TC-ADM-09b, TC-SEC-04.
 
 ## 10. Sensitive data protection
 
@@ -104,7 +118,8 @@ Use this checklist before every release and during code review. Every unchecked 
 - [ ] Session tokens never returned except in login response.
 - [ ] Error responses omit stack traces and absolute paths.
 - [ ] Repository contains no `.env`, keystore or credential file other than ignored `config.txt`.
-- [ ] Test ID: TC-SEC-04.
+- [ ] No credential material appears in API responses, report downloads or `server.log`.
+- [ ] Test ID: TC-SEC-04a.
 
 ## 11. AI privacy
 
@@ -126,7 +141,9 @@ Use this checklist before every release and during code review. Every unchecked 
 - [ ] `AIServiceException` → 200 with `aiAvailable:false` and fallback message.
 - [ ] Unexpected `Exception` → 500 generic message; details only in `server.log`.
 - [ ] No uncaught exception crashes the HTTP server; router has final catch.
-- [ ] Test IDs: TC-OOP-03, TC-AI-08, TC-API-04.
+- [ ] Issue edit/withdraw returns 403 for non-owner/wrong role, 400 outside `SUBMITTED`, 404 after withdrawal.
+- [ ] Report download returns 401/403 without an admin session, 400/404 for a bad filename and 405 for a wrong method.
+- [ ] Test IDs: TC-OOP-03, TC-AI-08, TC-API-04, TC-STU-07b/07c, TC-SEC-04.
 
 ## 13. Logging
 
@@ -139,20 +156,39 @@ Use this checklist before every release and during code review. Every unchecked 
 
 ## 14. Pre-launch security checks
 
+The 2026-11-30 gap-closure run passed 78/78 in the isolated API harness and the browser
+regression; these checks supplement, not replace, the historical results in §15.
+
 - [ ] Run all security test IDs and attach results.
 - [ ] Fresh clone with no `config.txt`: app starts; non-AI features work; AI shows fallback.
 - [ ] Fresh clone with blank `apiKey`: same behaviour.
 - [ ] Attempt student access to admin endpoint → 403.
 - [ ] Attempt reading another student's issue → 403.
 - [ ] Attempt path traversal on static/report endpoint → 404/400.
+- [ ] Attempt student edit/withdraw on another student's `SUBMITTED` issue → 403; on a
+      non-`SUBMITTED` issue → 400; after withdrawal → 404.
+- [ ] Verify withdrawal deletes the issue and child rows with plain-array shift-left: no gaps
+      in `0..count-1`, counters decremented, old tail slots null, and no `WITHDRAWN` status.
+- [ ] Attempt non-admin administrator creation → 403; admin-creation role spoof → forced
+      `ADMINISTRATOR`.
+- [ ] Attempt report download without a token, with `..`, `/`, `\`, an empty or unlisted name,
+      or the wrong method → 401/403/400/405.
+- [ ] Confirm download uses UTF-8 `text/plain` attachment headers (`nosniff`, `no-store`) and no
+      credential material in the response or `server.log`.
 - [ ] Verify restart reload with fictional sample data.
 - [ ] Verify `git status` shows no `config.txt`.
 - [ ] Verify ZIP contains only intended files before submission.
 
-## 15. Phase 6 production-readiness review — 2026-11-28
+Evidence: `docs/evidence/2026-11-30_full_api_output.txt` (78/78, supersedes the earlier 71/71
+run), `docs/evidence/2026-11-30_gap_gui_output.txt`,
+`docs/evidence/2026-11-30_downloaded_report.txt` and
+`docs/evidence/2026-11-30_static_gaps_output.txt`.
 
-This section records a source and runtime review performed after the audit fixes. It is
-not a claim that public deployment is ready; it identifies what the host must provide.
+## 15. Historical Phase 6 local security review — 2026-11-28
+
+This section records a source and runtime review performed after the audit fixes. Public
+deployment was cancelled and removed from the plan on 2026-11-30; the host-side items below
+are retained only as historical analysis and are not active tasks.
 
 ### Verified controls (executed or source-confirmed after fixes)
 
@@ -168,7 +204,7 @@ not a claim that public deployment is ready; it identifies what the host must pr
 | Key only from ignored `config.txt`; redacted evidence | Passed 21/0 and 13/0 | `docs/evidence/P8_real_ai_output.txt`, `docs/evidence/PHASE4_ai_failures_output.txt` |
 | AI advisory only; admin decisions unchanged | Passed 21/0 | `docs/evidence/P8_real_ai_output.txt` |
 
-### Blocking gaps for a public release
+### Historical host-side gaps (not active plan items)
 
 1. Java binds only to `127.0.0.1` and reads no `PORT` environment variable.
 2. No HTTPS, HSTS, CSP, Referrer-Policy, Cache-Control or CORS headers in the process.

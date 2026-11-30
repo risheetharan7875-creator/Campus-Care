@@ -1,0 +1,56 @@
+config.txt loaded
+CampusCare console diagnostics (Scanner mode).
+
+Signed out.
+1. Show configuration
+2. Show launch instructions
+3. Sign in
+4. Show current user
+5. List my issues
+6. Sign out
+0. Exit
+Choice: Email: Password: Welcome, Ahmad Student. Route: /student-dashboard.html
+
+Signed in as STU0001 (STUDENT).
+1. Show configuration
+2. Show launch instructions
+3. Sign in
+4. Show current user
+5. List my issues
+6. Sign out
+0. Exit
+Choice: User ID: STU0001
+Name: Ahmad Student
+Email: ahmad@student.edu.my
+Role: STUDENT
+Permissions: ISSUE_SUBMIT, ISSUE_VIEW_OWN, FEEDBACK_SUBMIT
+
+Signed in as STU0001 (STUDENT).
+1. Show configuration
+2. Show launch instructions
+3. Sign in
+4. Show current user
+5. List my issues
+6. Sign out
+0. Exit
+Choice: No issues to display.
+
+Signed in as STU0001 (STUDENT).
+1. Show configuration
+2. Show launch instructions
+3. Sign in
+4. Show current user
+5. List my issues
+6. Sign out
+0. Exit
+Choice: Signed out.
+
+Signed out.
+1. Show configuration
+2. Show launch instructions
+3. Sign in
+4. Show current user
+5. List my issues
+6. Sign out
+0. Exit
+Choice: Console diagnostics closed.

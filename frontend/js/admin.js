@@ -347,7 +347,7 @@
   };
 
   /**
-   * Creates maintenance staff accounts and toggles their active status.
+   * Creates maintenance staff or administrator accounts and toggles staff status.
    */
   pages["admin-staff"] = function (context) {
     var cc = window.CC;
@@ -375,6 +375,29 @@
       + "<p class=\"muted\">Accounts are always created with the Maintenance staff role.</p>"
       + "<button type=\"submit\" class=\"button button--primary\" id=\"create-staff\">"
       + "Create staff account</button></form></section>"
+      + "<section class=\"card\"><h2>Create administrator</h2>"
+      + "<form id=\"admin-form\" class=\"form-card\" novalidate>"
+      + "<div class=\"field-grid\">"
+      + "<div class=\"field\"><label for=\"admin-name\">Full name (required)</label>"
+      + "<input id=\"admin-name\" type=\"text\" maxlength=\"100\" required>"
+      + "<span class=\"field-error\" data-admin-error=\"fullName\" role=\"alert\"></span></div>"
+      + "<div class=\"field\"><label for=\"admin-email\">Email (required)</label>"
+      + "<input id=\"admin-email\" type=\"email\" maxlength=\"120\" required>"
+      + "<span class=\"field-error\" data-admin-error=\"email\" role=\"alert\"></span></div></div>"
+      + "<div class=\"field-grid\">"
+      + "<div class=\"field\"><label for=\"admin-password\">Password (required)</label>"
+      + "<input id=\"admin-password\" type=\"password\" required>"
+      + "<span class=\"field-error\" data-admin-error=\"password\" role=\"alert\"></span></div>"
+      + "<div class=\"field\"><label for=\"admin-confirm\">Confirm password (required)</label>"
+      + "<input id=\"admin-confirm\" type=\"password\" required></div></div>"
+      + "<div class=\"field-grid\">"
+      + "<div class=\"field\"><label for=\"admin-department\">Department (required)</label>"
+      + "<input id=\"admin-department\" type=\"text\" maxlength=\"100\" required></div>"
+      + "<div class=\"field\"><label for=\"admin-clearance\">Clearance level (1–5)</label>"
+      + "<input id=\"admin-clearance\" type=\"number\" min=\"1\" max=\"5\" value=\"1\"></div></div>"
+      + "<p class=\"muted\">Only an administrator can create another administrator.</p>"
+      + "<button type=\"submit\" class=\"button button--primary\" id=\"create-admin\">"
+      + "Create administrator account</button></form></section>"
       + "<section class=\"card\"><div class=\"section-head\"><h2>Maintenance staff</h2>"
       + "<a href=\"/admin-users.html\">View all users</a></div>"
       + "<div id=\"staff-list\">" + cc.skeleton(3) + "</div></section>";
@@ -496,6 +519,67 @@
       });
     });
 
+    document.getElementById("admin-form").addEventListener("submit", function (event) {
+      event.preventDefault();
+      var form = event.target;
+      var name = document.getElementById("admin-name").value.trim();
+      var email = document.getElementById("admin-email").value.trim();
+      var password = document.getElementById("admin-password").value;
+      var confirmation = document.getElementById("admin-confirm").value;
+      var department = document.getElementById("admin-department").value.trim();
+      var clearance = parseInt(document.getElementById("admin-clearance").value, 10);
+      function setError(field, message) {
+        var element = form.querySelector("[data-admin-error=\"" + field + "\"]");
+        if (element) {
+          element.textContent = message || "";
+        }
+      }
+      setError("fullName", "");
+      setError("email", "");
+      setError("password", "");
+      var valid = true;
+      if (name.length < 3) {
+        setError("fullName", "Enter at least 3 characters.");
+        valid = false;
+      }
+      if (email.indexOf("@") < 0 || email.length < 5) {
+        setError("email", "Enter a valid campus email address.");
+        valid = false;
+      }
+      if (password.length < 8 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
+        setError("password", "Use at least 8 characters with a letter and a digit.");
+        valid = false;
+      }
+      if (password !== confirmation) {
+        cc.alert("error", "Passwords do not match.");
+        return;
+      }
+      if (department.length < 2 || !isFinite(clearance) || clearance < 1 || clearance > 5) {
+        cc.alert("error", "Enter a department and a clearance level from 1 to 5.");
+        return;
+      }
+      if (!valid) {
+        cc.alert("error", "Please correct the highlighted fields.");
+        return;
+      }
+      cc.withBusy(document.getElementById("create-admin"), "Creating…", function () {
+        return cc.api.postJson("/api/admin/administrators", {
+          fullName: name,
+          email: email,
+          password: password,
+          confirmPassword: confirmation,
+          department: department,
+          clearanceLevel: clearance
+        });
+      }).then(function () {
+        cc.alert("success", "Administrator account created.");
+        form.reset();
+        loadStaff();
+      }).catch(function (error) {
+        fail(context, error);
+      });
+    });
+
     loadStaff();
     finish(context);
   };
@@ -507,7 +591,7 @@
     var cc = window.CC;
     var root = context.root;
     root.innerHTML = "<section class=\"card\"><div class=\"section-head\">"
-      + "<h2>All users</h2><a href=\"/admin-staff.html\">Create staff account</a></div>"
+      + "<h2>All users</h2><a href=\"/admin-staff.html\">Create staff / admin account</a></div>"
       + "<div class=\"segmented\" role=\"group\" aria-label=\"Role filter\">"
       + "<button type=\"button\" class=\"button button--secondary is-selected\""
       + " data-role-filter=\"ALL\" aria-pressed=\"true\">All</button>"
@@ -637,14 +721,41 @@
         var rows = [];
         for (var i = 0; i < files.length; i++) {
           rows.push(["<span class=\"tabular\">" + cc.esc(files[i]) + "</span>",
-            "reports/" + cc.esc(files[i])]);
+            "reports/" + cc.esc(files[i]),
+            "<button type=\"button\" class=\"button button--secondary\" data-download-report=\""
+            + cc.esc(files[i]) + "\">Download</button>"]);
         }
-        document.getElementById("report-list").innerHTML = rows.length
-          ? cc.table(["File name", "Location"], rows)
+        var list = document.getElementById("report-list");
+        list.innerHTML = rows.length
+          ? cc.table(["File name", "Location", "Action"], rows)
           : cc.emptyState("No reports yet",
             "Generate your first report using the controls above.");
+        var buttons = list.querySelectorAll("[data-download-report]");
+        for (var j = 0; j < buttons.length; j++) {
+          buttons[j].addEventListener("click", function () {
+            downloadReport(this.getAttribute("data-download-report"), this);
+          });
+        }
       }).catch(function (error) {
         document.getElementById("report-list").innerHTML = cc.notice("error", cc.describe(error));
+      });
+    }
+
+    function downloadReport(fileName, button) {
+      cc.withBusy(button, "Downloading…", function () {
+        return cc.api.getText("/api/admin/reports/" + encodeURIComponent(fileName));
+      }).then(function (text) {
+        var blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+        var url = window.URL.createObjectURL(blob);
+        var link = document.createElement("a");
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(url);
+      }).catch(function (error) {
+        fail(context, error);
       });
     }
 

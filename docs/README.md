@@ -17,6 +17,7 @@ CampusCare is a university campus maintenance reporting and management system bu
 
 - Register, log in/out, view and edit own profile
 - Submit maintenance complaints with category/location
+- Edit or withdraw own `SUBMITTED` reports; withdrawal removes the related records
 - View, search and filter own complaints
 - Track status and maintenance history
 - View advisory AI analysis
@@ -32,10 +33,10 @@ CampusCare is a university campus maintenance reporting and management system bu
 
 ### Administrators
 
-- Log in/out, manage users, create staff accounts
+- Log in/out, manage users, create staff and administrator accounts
 - Review all issues, search/filter, set priority, assign staff
 - Monitor status and validate transitions
-- View analytics, generate `.txt` reports
+- View analytics, generate `.txt` reports and download saved reports
 - View AI insights/history and student feedback
 
 ### AI assistance
@@ -150,6 +151,16 @@ Formats, escaping and examples: `docs/DATA_SCHEMA.md`.
 
 Run the cases in `docs/TEST_PLAN.md`. Key evidence: restart (TC-FIO-02), array capacity (TC-ARR-02), invalid transitions (TC-ADM-07), authorization (TC-SEC-01..03), AI fallback (TC-AI-08) and compile gate (TC-REG-02).
 
+**Current status (2026-11-30):** the four formerly deferred gaps — student edit/withdraw,
+administrator account creation, authenticated report download and application-record
+delete/shift-left loops — are implemented and tested. The latest isolated API/state run passed
+**78 PASS / 0 FAIL** (`docs/evidence/2026-11-30_full_api_output.txt`, superseding the earlier
+71/71 run), with fresh GUI (`docs/evidence/2026-11-30_gap_gui_output.txt`), static
+(`docs/evidence/2026-11-30_static_gaps_output.txt`) and console
+(`docs/evidence/2026-11-30_console_output.txt`) evidence. The project is local-only; public
+deployment is CANCELLED / NOT IN PLAN. Fresh real Gemini success is not claimed in this pass
+(the redacted 21/21 run remains historical). Q7, Q8 and Q9 remain deferred.
+
 The FOP report uses four additional evidence images: `docs/evidence/class_diagram.png`
 (UML class diagram for report §2.1), `error_responses_render.png` (custom exception JSON),
 `generated_report_render.png` (a real report file) and `restart_evidence_render.png`
@@ -174,7 +185,7 @@ This project satisfies the FOP requirements through:
 
 - Java-only backend with GUI connected by HTTP/Fetch
 - At least 10 meaningful classes with comments
-- Plain arrays and separate counters; no Collections Framework storage
+- Plain arrays and separate counters; no Collections Framework storage; add/search/update and application-record delete via shift-left loops
 - Abstract `User` with `Student`, `MaintenanceStaff`, `Administrator` subclasses, overrides and runtime polymorphism
 - Custom exceptions (`AIServiceException`, `ValidationException`, `AuthorizationException`, `NotFoundException`, `StorageException`)
 - `.txt` persistence, restart reload, reports, safe missing/corrupt file handling
@@ -193,8 +204,7 @@ See `REQUIREMENTS.md` §4–5 for the course-topic and academic traceability mat
 - `DEVELOPMENT_ROADMAP.md` — phase-by-phase build order
 - `DECISIONS_AND_CONSTRAINTS.md` — decision registry and open questions
 - `FULL_CHAT_HISTORY.md` — structured session record
-- `docs/PRD.md`, `docs/DESIGN_SYSTEM.md`, `docs/SECURITY_CHECKLIST.md`, `docs/API_SPEC.md`, `docs/DATA_SCHEMA.md`, `docs/TEST_PLAN.md`, `docs/DEPLOYMENT_GUIDE.md`
+- `docs/PRD.md`, `docs/DESIGN_SYSTEM.md`, `docs/SECURITY_CHECKLIST.md`, `docs/API_SPEC.md`, `docs/DATA_SCHEMA.md`, `docs/TEST_PLAN.md`
 - `TEST_REPORT.md` — executed audit results, totals and honest limitations
 - `FOP_Project_Report_CampusCare.docx` — filled FOP report (video section omitted by request)
-- `PROJECT_AUDIT_REPORT.md` — source audit, defect fixes and deployment-readiness phases
-- `docs/DEPLOYMENT_ARCHITECTURE.md` — free-host research and proposed public topology (not yet deployed)
+- `PROJECT_AUDIT_REPORT.md` — historical source audit, defect fixes and local verification

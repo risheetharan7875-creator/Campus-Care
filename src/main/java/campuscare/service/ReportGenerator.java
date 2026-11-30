@@ -2,6 +2,7 @@ package campuscare.service;
 
 import campuscare.AIHelper;
 import campuscare.exception.AIServiceException;
+import campuscare.exception.NotFoundException;
 import campuscare.exception.StorageException;
 import campuscare.exception.ValidationException;
 import campuscare.manager.FileManager;
@@ -163,6 +164,44 @@ public class ReportGenerator {
         }
         sort(reports, count);
         return copyOf(reports, count);
+    }
+
+    /**
+     * Reads one saved report for the authenticated download endpoint.
+     *
+     * <p>Only a name already present in {@link #listReports()} is accepted, so a
+     * caller cannot escape {@code reports/} with traversal or separators.</p>
+     *
+     * @param fileName report file name supplied in the URL
+     * @return UTF-8 report text
+     * @throws ValidationException when the name is empty or contains a path
+     * @throws NotFoundException when the name is not a generated report
+     * @throws StorageException when the folder or file cannot be read
+     */
+    public String readReport(String fileName) throws ValidationException, NotFoundException,
+            StorageException {
+        String name = fileName == null ? "" : fileName.trim();
+        if (name.isEmpty() || name.contains("..") || name.contains("/")
+                || name.contains("\\")) {
+            throw new ValidationException("Invalid report file name.", "fileName");
+        }
+        String[] reports = listReports();
+        boolean found = false;
+        for (int i = 0; i < reports.length; i++) {
+            if (reports[i].equals(name)) {
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            throw new NotFoundException("Report not found.");
+        }
+        Path path = Paths.get(REPORTS_DIR).toAbsolutePath().normalize().resolve(name);
+        try {
+            return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
+        } catch (IOException exception) {
+            throw new StorageException("Report could not be read.");
+        }
     }
 
     /**

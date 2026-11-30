@@ -120,6 +120,9 @@ Sessions are not written to disk (D-13).
 
 `SUBMITTED`, `UNDER_REVIEW`, `ASSIGNED`, `IN_PROGRESS`, `RESOLVED`, `CLOSED`, `REJECTED`.
 
+There is deliberately no `WITHDRAWN` status. Student withdrawal deletes the report and its
+child records; it does not introduce a new value into this fixed set.
+
 ## 4. Fixed priorities
 
 `LOW`, `MEDIUM`, `HIGH`, `CRITICAL` (D-10). New issues default to `MEDIUM`.
@@ -138,6 +141,11 @@ Sessions are not written to disk (D-13).
 
 Any other transition throws `ValidationException` → HTTP 400 and is recorded as an invalid-attempt test (TC-ADM-07).
 
+Student edit changes `title`, `description`, `category`, `location` and `updatedAt` while the
+status remains `SUBMITTED`; it is not a transition. Withdrawal is allowed only from
+`SUBMITTED` and deletes the record rather than moving it to another status, so it is also not
+a transition in this table.
+
 ## 6. Object relationships
 
 ```
@@ -153,6 +161,9 @@ CampusIssue ──issueId──> AIAnalysis (0..many)
 ```
 
 Relationships are string IDs, not object references. Loading never needs nested parsing.
+When a `SUBMITTED` report is withdrawn, all child rows keyed by that `issueId` are deleted
+with the same stores: `IssueHistory[]`, `Feedback[]`, `AIAnalysis[]` and, via
+`AssignmentManager.removeByIssue`, `MaintenanceRecord[]`.
 
 ## 7. Plain Java arrays, counters and capacities
 
@@ -174,6 +185,11 @@ Rules:
 - Add: loop `0..count-1` to validate uniqueness/duplicate ID where required, then `array[count] = obj; count++;`.
 - Search: `for (int i = 0; i < count; i++)`.
 - Delete: shift left from found index to `count-2`, `count--`, null old last slot.
+- Application delete loops are implemented in `IssueManager.removeIssueById`,
+  `removeHistoriesByIssue`, `removeFeedbackByIssue`, `removeAnalysesByIssue` and their
+  `shiftLeft` helper, in `AssignmentManager.removeByIssue`, and in
+  `SessionManager.removeSessionAt`. Withdrawal calls these loops and saves the affected
+  stores. There is no user-delete loop in this MVP.
 - Full array: throw `StorageException`; never overwrite.
 - No `ArrayList`, `LinkedList`, `HashMap`, `HashSet`, `Vector` or any other Collection for these stores.
 - Temporary `String[]` values from `splitFields()`/`File.list()` are parsing buffers, not object stores; they do not need counters. Avoid `java.util.Arrays` helpers to stay strictly within the FOP restriction.
@@ -214,6 +230,10 @@ Example:
 ISS0001|STU0001|Lamp out in Block A corridor|Corridor lights on level 2 have been out for three days.|Electrical|Block A, Level 2|2026-11-27 10:15:00|MEDIUM|SUBMITTED|||2026-11-27 10:15:00
 ```
 
+`PUT /api/issues/{id}` rewrites only `title`, `description`, `category`, `location` and
+`updatedAt` for a `SUBMITTED` issue owned by the bearer user. `DELETE /api/issues/{id}`
+removes the whole line; no placeholder or special status is written in its place.
+
 ### 8.3 `data/history.txt`
 
 Format:
@@ -227,6 +247,10 @@ Example:
 ```
 HIS0001|ISS0001|STU0001|SUBMIT||SUBMITTED|Issue created|2026-11-27 10:15:00
 ```
+
+An owner edit appends an `EDIT` row with the unchanged status in both `fromStatus` and
+`toStatus` and the note `Reporter updated report details`. Withdrawal removes every history
+row for that `issueId`, including the original `SUBMIT` row.
 
 ### 8.4 `data/assignments.txt`
 
@@ -242,6 +266,10 @@ Example:
 REC0001|ISS0001|STF0001|2026-11-27 11:00:00|true||Inspected circuit|Replaced starter|Lights working|2026-11-27 14:30:00|COMPLETED
 ```
 
+Normal withdrawal is limited to `SUBMITTED` issues, so there is usually no assignment row to
+remove. `AssignmentManager.removeByIssue` still deletes any stale rows for the withdrawn ID
+with a shift-left loop and clears the vacated tail slot.
+
 ### 8.5 `data/feedback.txt`
 
 Format:
@@ -256,6 +284,9 @@ Example:
 FBK0001|ISS0001|STU0001|5|Fast and clear repair. Thank you.|2026-11-28 09:00:00
 ```
 
+Withdrawal removes the feedback row for the deleted issue with a shift-left loop. The
+feedback ID is not preserved as an orphan.
+
 ### 8.6 `data/ai_analysis.txt`
 
 Format:
@@ -269,6 +300,9 @@ Example:
 ```
 AI0001|ISS0001|STU0001|CATEGORY|Title: Lamp out. Description: corridor dark|Electrical|2026-11-27 10:16:00|true
 ```
+
+Withdrawal removes every `AIAnalysis` row attached to the deleted issue with a shift-left
+loop. The append-only `ai_log.txt` is an audit log and is not rewritten by withdrawal.
 
 ### 8.7 `data/ai_log.txt`
 
@@ -341,6 +375,12 @@ two reports of the same type generated within one second do not overwrite each
 other. `GET /api/admin/reports` lists only `*.txt` files from `reports/` using
 `File.list()` and sorts the `String[]` buffer; it never accepts a user path.
 
+`GET /api/admin/reports/{fileName}` reads one of those listed names for an authenticated
+administrator. `ReportGenerator.readReport` rejects empty names, `..`, `/`, `\` and any name
+not returned by `listReports()` before reading UTF-8 text. The HTTP response is a
+`text/plain; charset=utf-8` attachment with `X-Content-Type-Options: nosniff` and
+`Cache-Control: no-store`; it is not a JSON response.
+
 ## 9. Escaping rules
 
 Because user text may contain `|`, backslash or newlines:
@@ -385,4 +425,4 @@ Example raw user description `Pipe | and \ plus\nnew line` is stored as `Pipe \|
 
 ## 13. Consistency rule
 
-If a field, file format, array, counter or capacity changes here, update `ARCHITECTURE.md` §10, `docs/API_SPEC.md` §7/§9, `REQUIREMENTS.md` §5 and `docs/TEST_PLAN.md` in the same commit.
+If a field, file format, array, counter, capacity, deletion cascade or report-download rule changes here, update `ARCHITECTURE.md` §10, `docs/API_SPEC.md` §5/§7/§9, `REQUIREMENTS.md` §5 and `docs/TEST_PLAN.md` in the same commit.

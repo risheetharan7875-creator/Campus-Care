@@ -654,6 +654,12 @@ p {
   margin-top: var(--space-4);
 }
 
+.inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
 .form-notice {
   margin: 0 0 var(--space-4);
   padding: var(--space-3);

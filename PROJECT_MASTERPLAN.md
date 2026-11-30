@@ -24,18 +24,27 @@ Campus maintenance reports are often scattered across emails, chats and informal
 
 ### 4.1 In scope (MVP)
 
-- Student registration, login/logout, profile, issue submission, own-issue tracking, feedback.
+- Student registration, login/logout, profile, issue submission, own-issue tracking, edit/withdraw of own `SUBMITTED` reports, feedback.
 - Staff login, assigned-issue queue, accept/decline, progress/actions/resolution, work history.
-- Admin login, user management, full issue review, priority/assignment/status control, analytics, reports, AI history and feedback review.
+- Admin login, user management including administrator account creation, full issue review, priority/assignment/status control, analytics, reports with authenticated downloads, AI history and feedback review.
 - Eight issue categories, seven issue statuses with validated transitions.
-- Plain arrays with counters, custom exceptions, `.txt` persistence, restart reload.
+- Plain arrays with counters and shift-left delete loops for application records, custom exceptions, `.txt` persistence, restart reload.
 - Six AI-assisted generation features plus mandatory fallback/logging through one `AIHelper`.
 - HTML/CSS/JS GUI served by the Java backend.
 - Optional `Scanner` diagnostic console mode to satisfy the original brief (D-01).
 
+**Current status (2026-11-30):** the student edit/withdraw, administrator account creation,
+authenticated report download and application-record delete/shift-left capabilities above are
+implemented and tested in the local build; the latest isolated API/state run passed
+78 passed / 0 failed (`docs/evidence/2026-11-30_full_api_output.txt`, superseding 71/71), with GUI, static
+and console evidence under `docs/evidence/2026-11-30_*.txt`. Withdrawal deletes the related
+history, feedback, AI analyses and assignment records; there is no `WITHDRAWN` status and no
+user-delete loop. Q7, Q8 and Q9 remain deferred. Public deployment remains explicitly out of
+scope (§4.2); this is local-only by user choice.
+
 ### 4.2 Out of scope
 
-See `docs/PRD.md` §7. Notable exclusions: real email/SMS notifications, mobile app, payments, databases/cloud hosting, third-party login, real-time chat, map/geolocation, multiplayer editing and automated AI decisions.
+See `docs/PRD.md` §7. Notable exclusions: real email/SMS notifications, mobile app, payments, databases/cloud hosting, third-party login, real-time chat, map/geolocation, multiplayer editing and automated AI decisions. Public deployment was cancelled on 2026-11-30 and is not a phase, milestone or deliverable in this plan; CampusCare is local-only.
 
 ## 5. Team structure (four members)
 
@@ -111,3 +120,7 @@ but are not being produced in this P8 work phase; see `DEVELOPMENT_ROADMAP.md` �
 limited real-provider verification was completed on 2026-11-28 with a local free-tier
 Gemini key and redacted evidence. The user subsequently approved Gemini free tier with
 `gemini-3.5-flash-lite` as D-06; that result does not create the ZIP, report or video.
+
+**2026-11-30 note:** the gap-closure re-test (78 PASS / 0 FAIL plus GUI, static and console
+evidence) added no deployment phase, public URL or new deliverable; D-22 remains CANCELLED /
+NOT IN PLAN.
