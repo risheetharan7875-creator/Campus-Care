@@ -86,18 +86,26 @@ No Spring, React, database, Firebase or external JSON library.
 
 ## 6. Installation
 
+Cross-platform, step-by-step instructions are in the root [`README.md`](../README.md#run-campuscare-on-your-own-laptop). The short version is:
+
 ```powershell
 cd Campus-Care
-Copy-Item config.example.txt config.txt
-# Edit config.txt with local values
+Copy-Item config.example.txt config.txt   # macOS/Linux: cp config.example.txt config.txt
+# Edit config.txt with local values; leave apiKey blank to use the fallback
 ```
 
-After implementation:
+Compile and start:
 
 ```powershell
-mkdir build
-javac -Xlint:all -d build (Get-ChildItem -Recurse -Filter *.java src\main\java | ForEach-Object { $_.FullName })
+mkdir -Force build                         # macOS/Linux: mkdir -p build
+javac --release 17 -Xlint:all -d build (Get-ChildItem -Recurse -Filter *.java src\main\java | ForEach-Object { $_.FullName })
 java -cp build campuscare.Main
+```
+
+On macOS/Linux, compile with:
+
+```bash
+find src/main/java -type f -name '*.java' -print0 | xargs -0 javac --release 17 -Xlint:all -d build
 ```
 
 Open `http://localhost:8080/`.

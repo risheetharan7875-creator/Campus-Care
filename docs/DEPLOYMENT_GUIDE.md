@@ -40,6 +40,8 @@ Copy the example and fill values locally:
 Copy-Item config.example.txt config.txt
 ```
 
+On macOS/Linux: `cp config.example.txt config.txt`.
+
 Edit `config.txt`:
 
 ```
@@ -93,8 +95,15 @@ The tracked `config.example.txt` supplies the non-secret D-06 Gemini endpoint an
 From the project root (planned structure from `ARCHITECTURE.md`):
 
 ```powershell
-mkdir build
+mkdir -Force build
 javac --release 17 -Xlint:all -d build (Get-ChildItem -Recurse -Filter *.java src\main\java | ForEach-Object { $_.FullName })
+```
+
+On macOS/Linux (bash):
+
+```bash
+mkdir -p build
+find src/main/java -type f -name '*.java' -print0 | xargs -0 javac --release 17 -Xlint:all -d build
 ```
 
 NetBeans: create a “Java Application” project with source folder `src/main/java`, main class `campuscare.Main`, no build tool. VS Code: Java Extension Pack, same source folder; compile with the command above or the IDE build task.
